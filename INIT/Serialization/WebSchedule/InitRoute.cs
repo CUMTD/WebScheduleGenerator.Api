@@ -1,6 +1,6 @@
 using System.Xml.Serialization;
 
-namespace WebScheduleGenerator.Init.Serialization
+namespace WebScheduleGenerator.Init.Serialization.WebSchedule
 {
 	[Serializable, XmlType(TypeName = "ROUTE")]
 	public class InitRoute

@@ -1,10 +1,10 @@
-using WebScheduleGenerator.Core.Entities.Schedule;
-
 namespace WebScheduleGenerator.Core
 {
-	public interface IScheduleConverter<T> where T : class
+	public interface IScheduleConverter<TSchedule, TResult> where TSchedule : class
 	{
-		Task<ProcessingResult> ConvertScheduleAsync(T schedule, CancellationToken cancellationToken);
-		Task<ProcessingResult> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken);
+		Task<TResult> ConvertScheduleAsync(TSchedule schedule, CancellationToken cancellationToken);
+		Task<TResult> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken);
+
+
 	}
 }

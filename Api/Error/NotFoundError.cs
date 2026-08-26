@@ -4,7 +4,7 @@ namespace WebScheduleGenerator.Api.Errors
 	/// <summary>
 	/// This error indicates a problem with your request.
 	/// </summary>
-	public sealed class BadRequestError : ApiError
+	public sealed class NotFoundError : ApiError
 	{
 		/// <inheritdoc />
 		/// <example>404</example>

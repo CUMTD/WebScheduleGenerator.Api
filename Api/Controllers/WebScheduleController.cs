@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using WebScheduleGenerator.Api.Errors;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.Schedule;
-using WebScheduleGenerator.Init.Serialization;
+using WebScheduleGenerator.Init.Serialization.WebSchedule;
 
 namespace WebScheduleGenerator.Api.Controllers
 {
 	[Route("api/web-schedule/generate")]
 	[ApiController]
-	public class WebScheduleController(IScheduleConverter<InitTimetable> scheduleConverter, ILogger<WebScheduleController> logger) : ControllerBase
+	public class WebScheduleController(IScheduleConverter<InitTimetable, ProcessingResult> scheduleConverter, ILogger<WebScheduleController> logger) : ControllerBase
 	{
 		[HttpPost, HttpOptions, HttpHead, Consumes("multipart/form-data"), Route("file")]
 		[ProducesResponseType<ProcessingResult>(StatusCodes.Status200OK, "application/json")]
