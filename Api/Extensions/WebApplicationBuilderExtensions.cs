@@ -65,7 +65,7 @@ namespace WebScheduleGenerator.Api.Extensions
 			{
 				// TODO
 				//var config = sp.GetRequiredService<IOptions<ConnectionStrings>>().Value;
-				var connectionString = "Server=tcp:mtdsql1.database.windows.net,1433;Initial Catalog=stopwatch;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication=\"Active Directory Default\"";
+				var connectionString = builder.Configuration.GetConnectionString("Stopwatch") ?? throw new InvalidOperationException("Connection string 'Stopwatch' is required.");
 
 				// Authenticate using Azure AD (managed identity or dev credentials)
 				var credential = new DefaultAzureCredential();
