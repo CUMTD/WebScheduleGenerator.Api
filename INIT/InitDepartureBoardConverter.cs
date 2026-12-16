@@ -310,7 +310,7 @@ namespace WebScheduleGenerator.Init
 			SmsCode = dbStop.SmsCode,
 			Latitude = dbStop.Latitude,
 			Longitude = dbStop.Longitude,
-			isIStop = dbParentStop.IsIStop
+			isIStop = dbParentStop?.IsIStop
 		};
 
 		private static Core.Entities.DepartureBoard.Route RouteToEntityRoute(InitDepartureBoardRoute route) => new()
