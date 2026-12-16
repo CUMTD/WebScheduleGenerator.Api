@@ -1,11 +1,11 @@
 using System.Text.RegularExpressions;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.Schedule;
-using WebScheduleGenerator.Init.Serialization;
+using WebScheduleGenerator.Init.Serialization.WebSchedule;
 
 namespace WebScheduleGenerator.Init;
 
-public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
+public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable, ProcessingResult>
 {
 	[GeneratedRegex(@"\(([^)]*)\)")]
 	private static partial Regex ParenthesesRegex();
@@ -57,7 +57,6 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 	private Stop StopToEntityStop(InitStop stop, CancellationToken cancellationToken) => new()
 	{
 		Id = stop.Id,
-		// remove  eveything in parentheses from the name
 		Name = ParenthesesRegex().Replace(stop.Name, string.Empty).Trim(),
 		Parentheses = GetParentheses(stop.Name),
 		SmsCode = stop.SmsCode,
@@ -152,7 +151,6 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		return null;
 	}
 
-
 	private static string GetAnchorFromSymbol(string symbol) => symbol switch
 	{
 		"🞛" => "eor",
@@ -164,6 +162,6 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		"#" => "🞛",
 		_ => symbol,
 	};
-	private static string GetParentheses(string name) => ParenthesesRegex().Match(name).Groups[1].Value;
 
+	private static string GetParentheses(string name) => ParenthesesRegex().Match(name).Groups[1].Value;
 }

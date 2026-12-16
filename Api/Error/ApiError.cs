@@ -1,4 +1,4 @@
-namespace WebScheduleGenerator.Api.Error;
+namespace WebScheduleGenerator.Api.Errors;
 
 /// <summary>
 /// Indicates an API error.

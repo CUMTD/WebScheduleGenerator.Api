@@ -1,5 +1,5 @@
 using System.Xml.Serialization;
-using WebScheduleGenerator.Init.Serialization;
+using WebScheduleGenerator.Init.Serialization.WebSchedule;
 
 namespace WebScheduleGenerator.Init;
 
