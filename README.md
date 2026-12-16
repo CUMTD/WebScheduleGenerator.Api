@@ -7,6 +7,22 @@ REST API for converting INIT XML exports to JSON data.
 
 Request bodies are limited to 50 MiB.
 
+## Build and API documentation
+
+Install the .NET 10 SDK, Node.js 24 or later, and Corepack. Node.js 25 and
+later do not include Corepack; install it with `npm install --global corepack`
+if the `corepack` command is unavailable. The project pins its pnpm version in
+`Api/SwaggerUI/package.json`; no global pnpm installation is needed.
+
+Run `dotnet build` and `dotnet test` from the repository root. The API build
+uses `corepack pnpm install --frozen-lockfile` to install Swagger UI and include
+its static assets in builds and published output. The first build needs access
+to the npm registry (and Corepack may need to download the pinned pnpm version).
+
+Swagger UI is available at the application root, and the OpenAPI 3.0 document
+is available at `/swagger/v1.0/swagger.json`. Both are available in all
+environments.
+
 
 ## License
 

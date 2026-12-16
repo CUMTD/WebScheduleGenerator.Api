@@ -13,25 +13,8 @@ internal static class WebApplicationExtensions
 		}
 
 		_ = app.UseHttpsRedirection();
+		_ = app.UseDefaultFiles();
 		_ = app.UseStaticFiles();
-
-		_ = app.UseSwagger();
-
-		_ = app.UseSwaggerUI(options =>
-		{
-			options.RoutePrefix = string.Empty;
-			options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.List);
-			options.DocumentTitle = "Web Schedule Generator API";
-
-			options.DisplayRequestDuration();
-
-			options.InjectStylesheet("/css/swagger-ui.css");
-
-			// This really slows down the swagger UI for big responses
-			options.ConfigObject.AdditionalItems.Add("syntaxHighlight", false);
-
-			options.SwaggerEndpoint("/swagger/v1.0/swagger.json", "Web Schedule Generator API".Trim());
-		});
 
 		_ = app.UseRouting();
 
@@ -39,6 +22,8 @@ internal static class WebApplicationExtensions
 		_ = app.UseCors(cors.PolicyName);
 
 		_ = app.MapHealthChecks("/healthz");
+
+		_ = app.MapOpenApi("/swagger/{documentName}/swagger.json");
 
 		_ = app.MapControllers();
 

@@ -23,6 +23,7 @@
 
 body {
 	background: var(--primary-bg) !important;
+	margin: 0;
 }
 
 .swagger-ui {
@@ -54,31 +55,36 @@ body {
 		border-color: var(--border-color);
 	}
 
-.topbar-wrapper img[alt="Swagger UI"], .topbar-wrapper span {
-	visibility: hidden;
+.topbar-wrapper .link > svg,
+.topbar-wrapper .link > img,
+.topbar-wrapper .link > span {
+	display: none;
 }
 
 .topbar-wrapper .link:after {
-	height: 60px;
-	content: ' ';
-	/*content: 'mtd.dev';*/
-	color: #fff;
-	visibility: visible;
+	content: '';
 	display: block;
-	position: absolute;
-	padding: 14px 15px 15px 100px;
-	background-image: url('/image/api-swagger-logo.svg');
-	background-repeat: no-repeat;
-	background-size: 80px;
-	background-position-y: center;
+	width: 80px;
+	height: 40px;
+	background: url('/image/api-swagger-logo.svg') left center / contain no-repeat;
 }
 
-.swagger-ui .topbar .download-url-wrapper .select-label select {
+.swagger-ui .topbar .download-url-wrapper .select-label select,
+.swagger-ui .topbar .download-url-wrapper input[type="text"] {
 	border-color: var(--light-blue);
+}
+
+.swagger-ui .topbar .download-url-wrapper .download-url-button {
+	background: var(--light-blue);
 }
 
 .swagger-ui .info .title small:last-child {
 	background-color: var(--light-blue) !important;
+}
+
+.swagger-ui .opblock.opblock-options,
+.swagger-ui .opblock.opblock-head {
+	display: none;
 }
 
 

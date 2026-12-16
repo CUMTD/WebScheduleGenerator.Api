@@ -1,4 +1,5 @@
 using Azure.Identity;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Mtd.Stopwatch.Core.Entities.Schedule;
@@ -112,22 +113,34 @@ internal static class WebApplicationBuilderExtensions
 			});
 		}
 
-		_ = builder.Services.AddSwaggerGen(options =>
+		_ = builder.Services.AddOpenApi("v1.0", options =>
 		{
-			options.CustomSchemaIds(type => type.FullName);
-			options.SwaggerDoc("v1.0", new OpenApiInfo
+			options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+			options.CreateSchemaReferenceId = type =>
 			{
-				Title = "Web Schedule Generator API",
-				Description = "Web Schedule Generator API.",
-				Contact = new OpenApiContact
+				var defaultId = OpenApiOptions.CreateDefaultSchemaReferenceId(type);
+				if (defaultId is null || type.Type.IsGenericType || type.Type.IsArray)
 				{
-					Name = "MTD",
-					Email = "developer@mtd.org"
+					return defaultId;
 				}
+
+				return type.Type.FullName?.Replace('+', '.') ?? defaultId;
+			};
+			options.AddDocumentTransformer((document, _, _) =>
+			{
+				document.Info = new OpenApiInfo
+				{
+					Title = "Web Schedule Generator API",
+					Version = "v1.0",
+					Description = "Web Schedule Generator API.",
+					Contact = new OpenApiContact
+					{
+						Name = "MTD",
+						Email = "developer@mtd.org"
+					}
+				};
+				return Task.CompletedTask;
 			});
-
-			options.EnableAnnotations();
-
 		});
 
 		var corsPolicyName = builder.Configuration.GetValue<string>("Cors:PolicyName")
