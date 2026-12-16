@@ -1,4 +1,13 @@
+using System.Reflection;
 using System.Text;
+using Microsoft.Extensions.Logging.Abstractions;
+using Mtd.Stopwatch.Core.Entities.Schedule;
+using Mtd.Stopwatch.Core.Repositories.Schedule;
+using Mtd.Stopwatch.Core.Repositories.Transit;
+using DbChildStop = Mtd.Stopwatch.Core.Entities.Transit.ChildStop;
+using DbParentStop = Mtd.Stopwatch.Core.Entities.Transit.ParentStop;
+using DbRoute = Mtd.Stopwatch.Core.Entities.Transit.Route;
+using DbStop = Mtd.Stopwatch.Core.Entities.Transit.Stop;
 using WebScheduleGenerator.Core.Entities.DepartureBoard;
 using WebScheduleGenerator.Init;
 using WebScheduleGenerator.Init.Serialization.ShelterBoardSchedule;
@@ -64,6 +73,8 @@ public class InitDepartureBoardConverterTests
 	[InlineData("12.00A", "12:00", true, false, 12, 0)]
 	[InlineData("12.00P", "12:00", false, true, 12, 0)]
 	[InlineData("13.10P", "1:10", false, true, 1, 10)]
+	[InlineData("1.30P", "1:30", false, true, 1, 30)]
+	[InlineData("12.10A", "12:10", true, false, 12, 10)]
 	[InlineData("00.15", "12:15", true, false, 12, 15)]
 	public void TimeParserNormalizesClockValues(
 		string input,
@@ -82,6 +93,82 @@ public class InitDepartureBoardConverterTests
 		Assert.Equal(expectedPm, time.IsPm);
 		Assert.Equal(expectedHours, time.Hours);
 		Assert.Equal(expectedMinutes, time.Minutes);
+	}
+
+	[Theory]
+	[InlineData("12.10A", 10)]
+	[InlineData("8.15A", 495)]
+	[InlineData("11.00A", 660)]
+	[InlineData("1.00P", 780)]
+	[InlineData("1.30P", 810)]
+	[InlineData("24.02A", 1442)]
+	public void ServiceJourneySortKeyHonorsSuffixesAndExtendedHours(string timeText, int expectedMinutes)
+	{
+		var actual = InitDepartureBoardConverter.GetSortableServiceJourneyValue(CreateServiceJourney(timeText));
+
+		Assert.Equal(expectedMinutes, actual);
+	}
+
+	[Fact]
+	public void RouteGroupingAndDeduplicationKeysIncludeDirection()
+	{
+		var northbound = CreateServiceJourney("8.15A");
+		var southbound = CreateServiceJourney("8.15A");
+		southbound.Route.Direction = "SOUTH";
+
+		Assert.NotEqual(
+			InitDepartureBoardConverter.GetRouteDirectionKey(northbound.Route.Name, northbound.Route.Direction),
+			InitDepartureBoardConverter.GetRouteDirectionKey(southbound.Route.Name, southbound.Route.Direction));
+		Assert.NotEqual(
+			InitDepartureBoardConverter.GetRouteContextKey("1", "weekday", northbound.Route.Direction),
+			InitDepartureBoardConverter.GetRouteContextKey("1", "weekday", southbound.Route.Direction));
+		Assert.NotEqual(
+			InitDepartureBoardConverter.GetDuplicateTimeKey(northbound),
+			InitDepartureBoardConverter.GetDuplicateTimeKey(southbound));
+	}
+
+	[Fact]
+	public async Task RouteRepositoryFailuresPropagateInsteadOfDroppingJourneys()
+	{
+		using var stream = File.OpenRead(GetFixturePath("CONWYCRL_ShelterBoard_CONWYCRL_1.xml"));
+		var schedule = InitDepartureBoardConverter.Deserialize(stream);
+		var dbStop = new DbChildStop("test-stop", "Test stop", "Champaign", 0, 0, "test-parent", DateTime.UtcNow, "America/Chicago", false, true);
+		var stopRepository = CreateProxy<IStopRepository<DbStop, IReadOnlyCollection<DbStop>>>(
+			method => method.Name == "GetByIdentityAsync"
+				? Task.FromResult<DbStop>(dbStop)
+				: throw new InvalidOperationException($"Unexpected repository call: {method.Name}"));
+		var parentStopRepository = CreateProxy<IParentStopRepository<IReadOnlyCollection<DbParentStop>>>(
+			method => method.Name == "GetByIdentityOrDefaultAsync"
+				? Task.FromResult<DbParentStop?>(null)
+				: throw new InvalidOperationException($"Unexpected repository call: {method.Name}"));
+		var routeRepository = CreateProxy<IRouteRepository<IReadOnlyCollection<DbRoute>>>(
+			_ => throw new InvalidOperationException("Database unavailable."));
+
+		var converter = new InitDepartureBoardConverter(
+			CreateProxy<IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>>>(_ => throw new InvalidOperationException()),
+			parentStopRepository,
+			routeRepository,
+			CreateProxy<IDirectionRepository<IReadOnlyCollection<Direction>>>(_ => throw new InvalidOperationException()),
+			CreateProxy<IPublicRouteRepository<IReadOnlyCollection<PublicRoute>>>(_ => throw new InvalidOperationException()),
+			CreateProxy<IDaytypeRepository<IReadOnlyCollection<Daytype>>>(_ => throw new InvalidOperationException()),
+			stopRepository,
+			NullLogger<InitDepartureBoardConverter>.Instance);
+
+		var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+			() => converter.ConvertScheduleAsync(schedule, CancellationToken.None));
+
+		Assert.Equal("Database unavailable.", exception.Message);
+	}
+
+	[Theory]
+	[InlineData("5253__SV4_NOSCH_NOUI", false)]
+	[InlineData("2155__I1_UIMF, 5309__I1_THURS", false)]
+	[InlineData("2155__I1_UIMF", true)]
+	[InlineData("2155__I1_UIMF, 2156__I1_UIP", true)]
+	[InlineData("2155__I1_UIMF, 5309__I1_NONUI", false)]
+	public void UiOnlyClassificationRequiresEveryJourneyToQualify(string serviceJourneyIds, bool expected)
+	{
+		Assert.Equal(expected, InitDepartureBoardConverter.IsUiOnlyServiceJourneyIdList(serviceJourneyIds));
 	}
 
 	[Fact]
@@ -162,4 +249,20 @@ public class InitDepartureBoardConverterTests
 
 	private static string GetFixturePath(string fileName) =>
 		Path.Combine(AppContext.BaseDirectory, "Fixtures", fileName);
+
+	private static T CreateProxy<T>(Func<MethodInfo, object?> handler)
+		where T : class
+	{
+		var proxy = DispatchProxy.Create<T, RepositoryProxy>();
+		((RepositoryProxy)(object)proxy).Handler = handler;
+		return proxy;
+	}
+
+	public class RepositoryProxy : DispatchProxy
+	{
+		public Func<MethodInfo, object?> Handler { get; set; } = null!;
+
+		protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
+			Handler(targetMethod ?? throw new InvalidOperationException("Repository method was unavailable."));
+	}
 }

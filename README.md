@@ -23,6 +23,19 @@ Swagger UI is available at the application root, and the OpenAPI 3.0 document
 is available at `/swagger/v1.0/swagger.json`. Both are available in all
 environments.
 
+## Schedule conversion behavior
+
+Shelter-board conversion keeps departures for opposite directions in separate
+route entries, sorts explicit AM/PM times chronologically, and marks a merged
+departure as UI-only only when every journey identifier is UI-only. Unexpected
+database failures are returned as server errors rather than successful partial
+boards.
+
+`POST /api/pdf/arcgis-bounds` accepts a PDF in multipart field `file` and
+returns the bounds from ArcGIS geospatial metadata, including metadata stored
+through indirect references or compressed PDF objects. Malformed coordinates
+and encrypted PDFs return HTTP 400; uploads over the request limit return 413.
+
 ## Health checks
 
 `/healthz` is a process-only probe and does not check dependencies.

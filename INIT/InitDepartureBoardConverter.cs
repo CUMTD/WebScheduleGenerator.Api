@@ -85,74 +85,68 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 			var routeContexts = new Dictionary<string, RouteContext>(StringComparer.OrdinalIgnoreCase);
-			var routeNameToPublicRouteId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			var routeDirectionToPublicRouteId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
 			// populate route context dict
 
 			foreach (var routeName in typeOfDay.ServiceJourneys
-				.Select(sj => sj.Route.Name)
-				.Distinct(StringComparer.OrdinalIgnoreCase))
+				.Select(sj => (Name: sj.Route.Name, Direction: sj.Route.Direction?.Trim() ?? string.Empty))
+				.DistinctBy(route => GetRouteDirectionKey(route.Name, route.Direction), StringComparer.OrdinalIgnoreCase))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				// bye bye school trips
-				if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
+				if (routeName.Name.Contains("ALT", StringComparison.OrdinalIgnoreCase))
 				{
 					continue;
 				}
 
-				try
+				var dbRoute = await _routeRepository.GetByIdentityOrDefaultAsync(routeName.Name, cancellationToken);
+				if (dbRoute is null)
 				{
-					var dbRoute = await _routeRepository.GetByIdentityAsync(routeName, cancellationToken);
-					var publicRouteId = dbRoute.PublicRouteId
-						?? throw new InvalidOperationException($"Route '{routeName}' has no public route ID.");
-					var dbPublicRoute = await _publicRouteRepository.GetByIdentityWithRouteGroupAsync(publicRouteId, cancellationToken);
-
-					var dbPublicRouteGroupDirection = await _directionRepository.GetByIdentityOrDefaultAsync(dbPublicRoute.PublicRouteGroup.DirectionId, cancellationToken)
-						?? throw new InvalidOperationException($"Public route '{publicRouteId}' has no direction.");
-					dbPublicRoute.PublicRouteGroup.Direction = dbPublicRouteGroupDirection;
-
-					var dayTypeId = dbPublicRoute.DaytypeId;
-					var dayTypeKey = dayTypeId?.ToString();
-					Mtd.Stopwatch.Core.Entities.Schedule.Daytype? dbDayType = null;
-					if (dayTypeId is not null && !string.IsNullOrWhiteSpace(dayTypeKey) && !dayTypesById.ContainsKey(dayTypeKey))
-					{
-						dbDayType = await _dayTypeRepository.GetByIdentityAsync(dayTypeId, cancellationToken);
-						dayTypesById[dayTypeKey] = dbDayType;
-					}
-					else if (!string.IsNullOrWhiteSpace(dayTypeKey))
-					{
-						_ = dayTypesById.TryGetValue(dayTypeKey, out dbDayType);
-					}
-
-					var publicRouteKey = $"{dbRoute.PublicRouteId}|{dbPublicRoute.DaytypeId}";
-					var isHopper = routeName.Contains("HOPPER", StringComparison.OrdinalIgnoreCase);
-					routeNameToPublicRouteId[routeName] = publicRouteKey;
-
-					if (routeContexts.TryGetValue(publicRouteKey, out var existingContext))
-					{
-						if (!isHopper)
-						{
-							existingContext.PublicRoute = dbPublicRoute;
-							existingContext.DayType = dbDayType;
-						}
-					}
-					else
-					{
-						routeContexts[publicRouteKey] = new RouteContext
-						{
-							PublicRoute = dbPublicRoute,
-							DayType = dbDayType
-						};
-					}
-
+					_logger.LogWarning("Skipping service journeys for unknown route: {routeName}", routeName.Name);
+					continue;
 				}
-				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+
+				var publicRouteId = dbRoute.PublicRouteId
+					?? throw new InvalidOperationException($"Route '{routeName.Name}' has no public route ID.");
+				var dbPublicRoute = await _publicRouteRepository.GetByIdentityWithRouteGroupAsync(publicRouteId, cancellationToken);
+
+				var dbPublicRouteGroupDirection = await _directionRepository.GetByIdentityOrDefaultAsync(dbPublicRoute.PublicRouteGroup.DirectionId, cancellationToken)
+					?? throw new InvalidOperationException($"Public route '{publicRouteId}' has no direction.");
+				dbPublicRoute.PublicRouteGroup.Direction = dbPublicRouteGroupDirection;
+
+				var dayTypeId = dbPublicRoute.DaytypeId;
+				var dayTypeKey = dayTypeId?.ToString();
+				Mtd.Stopwatch.Core.Entities.Schedule.Daytype? dbDayType = null;
+				if (dayTypeId is not null && !string.IsNullOrWhiteSpace(dayTypeKey) && !dayTypesById.ContainsKey(dayTypeKey))
 				{
-					throw;
+					dbDayType = await _dayTypeRepository.GetByIdentityAsync(dayTypeId, cancellationToken);
+					dayTypesById[dayTypeKey] = dbDayType;
 				}
-				catch (Exception ex)
+				else if (!string.IsNullOrWhiteSpace(dayTypeKey))
 				{
-					_logger.LogWarning(ex, "Route not found for service journey: {routeName}", routeName);
+					_ = dayTypesById.TryGetValue(dayTypeKey, out dbDayType);
+				}
+
+				var publicRouteKey = GetRouteContextKey(dbRoute.PublicRouteId, dayTypeId?.ToString(), routeName.Direction);
+				var isHopper = routeName.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase);
+				routeDirectionToPublicRouteId[GetRouteDirectionKey(routeName.Name, routeName.Direction)] = publicRouteKey;
+
+				if (routeContexts.TryGetValue(publicRouteKey, out var existingContext))
+				{
+					if (!isHopper)
+					{
+						existingContext.PublicRoute = dbPublicRoute;
+						existingContext.DayType = dbDayType;
+					}
+				}
+				else
+				{
+					routeContexts[publicRouteKey] = new RouteContext
+					{
+						PublicRoute = dbPublicRoute,
+						DayType = dbDayType
+					};
 				}
 			}
 
@@ -166,9 +160,10 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 					continue;
 				}
 
-				if (!routeNameToPublicRouteId.TryGetValue(routeName, out var publicRouteKey))
+				var routeDirectionKey = GetRouteDirectionKey(routeName, serviceJourney.Route.Direction);
+				if (!routeDirectionToPublicRouteId.TryGetValue(routeDirectionKey, out var publicRouteKey))
 				{
-					_logger.LogWarning("Skipping service journey with unknown route: {routeName}", routeName);
+					_logger.LogWarning("Skipping service journey with unknown route: {routeName} ({direction})", routeName, serviceJourney.Route.Direction);
 					continue;
 				}
 
@@ -448,7 +443,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		return hours24 * 60 + time.Minutes;
 	}
 
-	private static int GetSortableServiceJourneyValue(InitDepartureBoardServiceJourney serviceJourney)
+	internal static int GetSortableServiceJourneyValue(InitDepartureBoardServiceJourney serviceJourney)
 	{
 		var timeText = serviceJourney.Time?.Text;
 		if (string.IsNullOrWhiteSpace(timeText))
@@ -465,24 +460,46 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 			return int.MaxValue;
 		}
 
-		var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
-		var timeParts = trimmedTimeText.Split(".");
+		var normalizedTimeText = timeText.Trim();
+		var hasAmSuffix = normalizedTimeText.EndsWith("A", StringComparison.OrdinalIgnoreCase);
+		var hasPmSuffix = normalizedTimeText.EndsWith("P", StringComparison.OrdinalIgnoreCase);
+		var trimmedTimeText = hasAmSuffix || hasPmSuffix
+			? normalizedTimeText[..^1].TrimEnd()
+			: normalizedTimeText;
+		var timeParts = trimmedTimeText.Split('.');
 
 		if (timeParts.Length != 2 ||
-			!int.TryParse(timeParts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var hours30) ||
-			!int.TryParse(timeParts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes))
+			!int.TryParse(timeParts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var hours) ||
+			!int.TryParse(timeParts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) ||
+			hours < 0 ||
+			minutes is < 0 or > 59)
 		{
 			return int.MaxValue;
 		}
 
-		return (hours30 * 60) + minutes;
+		var sortableHours = hours >= 13
+			? hours
+			: hasPmSuffix
+				? hours == 12 ? 12 : hours + 12
+				: hasAmSuffix && hours == 12
+					? 0
+					: hours;
+
+		return (sortableHours * 60) + minutes;
 	}
 
-	private static string GetDuplicateTimeKey(InitDepartureBoardServiceJourney serviceJourney)
+	internal static string GetRouteDirectionKey(string? routeName, string? direction) =>
+		$"{routeName?.Trim()}|{direction?.Trim()}";
+
+	internal static string GetRouteContextKey(string? publicRouteId, string? dayTypeId, string? direction) =>
+		$"{publicRouteId}|{dayTypeId}|{direction?.Trim()}";
+
+	internal static string GetDuplicateTimeKey(InitDepartureBoardServiceJourney serviceJourney)
 	{
 		var routeName = serviceJourney.Route.Name?.Trim() ?? string.Empty;
+		var direction = serviceJourney.Route.Direction?.Trim() ?? string.Empty;
 		var timeText = serviceJourney.Time?.Text?.Trim() ?? string.Empty;
-		return $"{routeName}|{timeText}";
+		return $"{routeName}|{direction}|{timeText}";
 	}
 
 	private static Footnote[] MergeFootnotes(Footnote[]? existingFootnotes, Footnote[]? incomingFootnotes)
@@ -513,32 +530,20 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 	private static bool IsUiOnlyServiceJourney(InitDepartureBoardServiceJourney serviceJourney) =>
 		   IsUiOnlyServiceJourneyIdList(serviceJourney.ServiceJourneyId);
 
-	private static bool IsUiOnlyServiceJourneyIdList(string? serviceJourneyIds)
+	internal static bool IsUiOnlyServiceJourneyIdList(string? serviceJourneyIds)
 	{
 		if (string.IsNullOrWhiteSpace(serviceJourneyIds))
 		{
 			return false;
 		}
 
-		var hasNonUi = false;
-		var hasUi = false;
+		var journeyIds = serviceJourneyIds
+			.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-		foreach (var journeyId in serviceJourneyIds.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-		{
-			var containsNonUi = journeyId.Contains("NONUI", StringComparison.OrdinalIgnoreCase);
-			if (containsNonUi)
-			{
-				hasNonUi = true;
-				continue;
-			}
-
-			if (journeyId.Contains("UI", StringComparison.OrdinalIgnoreCase))
-			{
-				hasUi = true;
-			}
-		}
-
-		return hasUi && !hasNonUi;
+		return journeyIds.Length > 0 && journeyIds.All(journeyId =>
+			journeyId.Contains("UI", StringComparison.OrdinalIgnoreCase) &&
+			!journeyId.Contains("NONUI", StringComparison.OrdinalIgnoreCase) &&
+			!journeyId.Contains("NOUI", StringComparison.OrdinalIgnoreCase));
 	}
 
 	private static string NormalizeServiceJourneyIds(string? serviceJourneyIds)

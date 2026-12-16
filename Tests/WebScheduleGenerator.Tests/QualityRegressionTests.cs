@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
@@ -147,7 +150,7 @@ public class QualityRegressionTests
 	[Fact]
 	public async Task PdfControllerExtractsGeospatialBounds()
 	{
-		var content = Encoding.Latin1.GetBytes("%PDF-1.7\n/GPTS [40 -88 41 -87]\n");
+		var content = CreateClassicGeoPdf("[40 -88 41 -87]");
 		using var stream = new MemoryStream(content);
 		var file = new FormFile(stream, 0, stream.Length, "file", "bounds.pdf");
 		var controller = new PdfGeospatialController(NullLogger<PdfGeospatialController>.Instance);
@@ -160,6 +163,40 @@ public class QualityRegressionTests
 		Assert.Equal(40, bounds.BottomLatitude);
 		Assert.Equal(-87, bounds.RightLongitude);
 		Assert.Equal(-88, bounds.LeftLongitude);
+	}
+
+	[Fact]
+	public async Task PdfControllerExtractsBoundsFromCompressedObjectsAndIndirectCoordinates()
+	{
+		var content = CreateObjectStreamGeoPdf("[40 -88 41 -87]");
+		using var stream = new MemoryStream(content);
+		var file = new FormFile(stream, 0, stream.Length, "file", "compressed-bounds.pdf");
+		var controller = new PdfGeospatialController(NullLogger<PdfGeospatialController>.Instance);
+
+		var response = await controller.ExtractArcGisBounds(file, CancellationToken.None);
+
+		var result = Assert.IsType<OkObjectResult>(response);
+		var bounds = Assert.IsType<PdfGeospatialBounds>(result.Value);
+		Assert.Equal(41, bounds.TopLatitude);
+		Assert.Equal(40, bounds.BottomLatitude);
+		Assert.Equal(-87, bounds.RightLongitude);
+		Assert.Equal(-88, bounds.LeftLongitude);
+	}
+
+	[Theory]
+	[InlineData("[1e309 0]")]
+	[InlineData("[(not-a-number) -88]")]
+	[InlineData("[40 -88 41]")]
+	public async Task PdfControllerRejectsMalformedOrNonFiniteCoordinateArrays(string coordinates)
+	{
+		var content = CreateClassicGeoPdf(coordinates);
+		using var stream = new MemoryStream(content);
+		var file = new FormFile(stream, 0, stream.Length, "file", "invalid-bounds.pdf");
+		var controller = new PdfGeospatialController(NullLogger<PdfGeospatialController>.Instance);
+
+		var response = await controller.ExtractArcGisBounds(file, CancellationToken.None);
+
+		Assert.IsType<ApiErrorResult<BadRequestError>>(response);
 	}
 
 	[Fact]
@@ -240,6 +277,108 @@ public class QualityRegressionTests
 		IsAm = isAm,
 		IsPm = !isAm
 	};
+
+	private static byte[] CreateClassicGeoPdf(string coordinates)
+	{
+		var objects = new List<string>
+		{
+			"<< /Type /Catalog /Pages 2 0 R >>",
+			"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+			"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /VP [4 0 R] >>",
+			"<< /Type /Viewport /BBox [0 0 100 100] /Measure 5 0 R >>",
+			$"<< /Type /Measure /Subtype /GEO /GPTS {coordinates} >>"
+		};
+
+		return BuildClassicPdf(objects);
+	}
+
+	private static byte[] CreateObjectStreamGeoPdf(string coordinates)
+	{
+		using var pdf = new MemoryStream();
+		WriteAscii(pdf, "%PDF-1.5\n");
+
+		var offsets = new Dictionary<int, long>();
+		WriteObject(pdf, offsets, 1, "<< /Type /Catalog /Pages 2 0 R >>");
+		WriteObject(pdf, offsets, 2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+		WriteObject(pdf, offsets, 3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /VP [4 0 R] >>");
+		WriteObject(pdf, offsets, 4, "<< /Type /Viewport /BBox [0 0 100 100] /Measure 6 0 R >>");
+
+		var objectStreamHeader = "6 0 ";
+		var objectStreamBody = $"<< /Type /Measure /Subtype /GEO /GPTS 7 0 R >>";
+		var objectStreamBytes = Compress(Encoding.ASCII.GetBytes(objectStreamHeader + objectStreamBody));
+		offsets[5] = pdf.Position;
+		WriteAscii(pdf, $"5 0 obj\n<< /Type /ObjStm /N 1 /First {objectStreamHeader.Length} /Length {objectStreamBytes.Length} /Filter /FlateDecode >>\nstream\n");
+		pdf.Write(objectStreamBytes);
+		WriteAscii(pdf, "\nendstream\nendobj\n");
+		WriteObject(pdf, offsets, 7, coordinates);
+
+		var crossReferenceOffset = pdf.Position;
+		var crossReferenceEntries = new byte[9 * 7];
+		WriteCrossReferenceEntry(crossReferenceEntries, 0, 0, 0, ushort.MaxValue);
+		for (var objectNumber = 1; objectNumber <= 5; objectNumber++)
+		{
+			WriteCrossReferenceEntry(crossReferenceEntries, objectNumber, 1, (uint)offsets[objectNumber], 0);
+		}
+		WriteCrossReferenceEntry(crossReferenceEntries, 6, 2, 5, 0);
+		WriteCrossReferenceEntry(crossReferenceEntries, 7, 1, (uint)offsets[7], 0);
+		WriteCrossReferenceEntry(crossReferenceEntries, 8, 1, (uint)crossReferenceOffset, 0);
+
+		var compressedCrossReference = Compress(crossReferenceEntries);
+		WriteAscii(pdf, $"8 0 obj\n<< /Type /XRef /Size 9 /Root 1 0 R /W [1 4 2] /Index [0 9] /Length {compressedCrossReference.Length} /Filter /FlateDecode >>\nstream\n");
+		pdf.Write(compressedCrossReference);
+		WriteAscii(pdf, $"\nendstream\nendobj\nstartxref\n{crossReferenceOffset}\n%%EOF\n");
+		return pdf.ToArray();
+	}
+
+	private static byte[] BuildClassicPdf(IReadOnlyList<string> objects)
+	{
+		using var pdf = new MemoryStream();
+		WriteAscii(pdf, "%PDF-1.7\n");
+		var offsets = new long[objects.Count + 1];
+		for (var i = 0; i < objects.Count; i++)
+		{
+			offsets[i + 1] = pdf.Position;
+			WriteAscii(pdf, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+		}
+
+		var crossReferenceOffset = pdf.Position;
+		WriteAscii(pdf, $"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
+		for (var i = 1; i < offsets.Length; i++)
+		{
+			WriteAscii(pdf, $"{offsets[i].ToString("D10", CultureInfo.InvariantCulture)} 00000 n \n");
+		}
+
+		WriteAscii(pdf, $"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{crossReferenceOffset}\n%%EOF\n");
+		return pdf.ToArray();
+	}
+
+	private static void WriteObject(Stream pdf, IDictionary<int, long> offsets, int number, string value)
+	{
+		offsets[number] = pdf.Position;
+		WriteAscii(pdf, $"{number} 0 obj\n{value}\nendobj\n");
+	}
+
+	private static void WriteCrossReferenceEntry(byte[] entries, int objectNumber, byte type, uint field2, ushort field3)
+	{
+		var offset = objectNumber * 7;
+		entries[offset] = type;
+		BinaryPrimitives.WriteUInt32BigEndian(entries.AsSpan(offset + 1, 4), field2);
+		BinaryPrimitives.WriteUInt16BigEndian(entries.AsSpan(offset + 5, 2), field3);
+	}
+
+	private static byte[] Compress(byte[] input)
+	{
+		using var output = new MemoryStream();
+		using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+		{
+			compressor.Write(input);
+		}
+
+		return output.ToArray();
+	}
+
+	private static void WriteAscii(Stream output, string value) =>
+		output.Write(Encoding.ASCII.GetBytes(value));
 
 	public class TestXmlModel
 	{

@@ -17,6 +17,7 @@
 		<PackageVersion Include="Mtd.Core" Version="10.0.0" />
 		<PackageVersion Include="Mtd.Stopwatch.Core" Version="10.6.11" />
 		<PackageVersion Include="Mtd.Stopwatch.Infrastructure.EFCore" Version="10.6.11" />
+		<PackageVersion Include="PdfPig" Version="0.1.14" />
 		<PackageVersion Include="Serilog" Version="4.4.2" />
 		<PackageVersion Include="Serilog.AspNetCore" Version="[10.0.0,11.0.0)" />
 		<PackageVersion Include="Serilog.Enrichers.AssemblyName" Version="2.0.0" />
