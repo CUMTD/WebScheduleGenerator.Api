@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace WebScheduleGenerator.Api.Error;
+namespace WebScheduleGenerator.Api.Errors;
 
 /// <summary>
 /// Use this to return custom error bodies if we short circuit a request using our filters

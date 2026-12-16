@@ -1,0 +1,1167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TIMETABLE>
+	<ROUTE split_directions="1" 	 footnotesNewPage="0">
+		<ROUTE_NUMBER num="0" color="#825622" fontcol="#000000">9 BROWN WEEKDAY</ROUTE_NUMBER>		<VALIDITY>20.12.2009</VALIDITY>
+		<TECHNICAL_UNIT />
+		<SYMBOL_TECHNICAL_UNIT file="null.jpg"/>
+		<OPERATOR_LOGO file="OperatorLogo.jpg"/>
+		<DIRECTION direction="11">
+			<LINEBAND>CLOCKWISE (PARKLAND TO CAMPUS TO SOUTHWOOD TO PARKLAND)</LINEBAND>
+			<STRING_OF_BEADS />
+			<DIRECTION_TEXT>CLOCKWISE</DIRECTION_TEXT>
+			<TYPE_OF_DAY typeofday="0">
+				<TYPE_OF_DAY_TEXT />
+			<HEADER_LINES>
+			</HEADER_LINES>
+				<COLUMNINFO sum="74" EOR="1">
+					<COLUMN idx="1" w="6" />
+					<COLUMN idx="2" w="6" />
+					<COLUMN idx="3" w="9" />
+					<COLUMN idx="4" w="9" EOR="true" />
+					<COLUMN idx="5" w="6" />
+					<COLUMN idx="6" w="6" />
+					<COLUMN idx="7" w="6" />
+					<COLUMN idx="8" w="6" />
+					<COLUMN idx="9" w="8" />
+					<COLUMN idx="10" w="6" />
+					<COLUMN idx="11" w="6" />
+				</COLUMNINFO>
+				<STOPS>
+					<STOP stopnumber="2289" sms="3534" tpID="M" stopshortname="PKLN">Parkland College (Main Stop)</STOP>
+					<STOP stopnumber="2257" sms="7503" tpID="J" stopshortname="BRADMCNLY">Bradley &amp; McKinley (SW Corner)</STOP>
+					<STOP stopnumber="287" sms="3121" tpID="C" stopshortname="IT">Illinois Terminal (Platform A)</STOP>
+					<STOP stopnumber="157" sms="7411" tpID="T" stopshortname="PLAZA">Transit Plaza (NW Platform)</STOP>
+					<STOP stopnumber="34" sms="3513" tpID="Q" stopshortname="E14">Lot E-14 (North Shelter)</STOP>
+					<STOP stopnumber="52" sms="3112" tpID="P" stopshortname="FOXDVN">Fox &amp; Devonshire (NW Corner)</STOP>
+					<STOP stopnumber="2630" sms="7339" tpID="O" stopshortname="WDSRGLN">Windsor &amp; Galen (NW Corner)</STOP>
+					<STOP stopnumber="1675" sms="3511" tpID="S" stopshortname="WDSRWNCH">Windsor &amp; Winchester (NE Corner)</STOP>
+					<STOP stopnumber="6896" sms="4568" tpID="B" stopshortname="RNDBRNRD">Round Barn Road (North Side)</STOP>
+					<STOP stopnumber="2692" sms="1625" tpID="R" stopshortname="CLTNPMNA">Clayton &amp; Pomona (SW Corner)</STOP>
+					<STOP stopnumber="2289" sms="3534" tpID="M" stopshortname="PKLN">Parkland College (Main Stop)</STOP>
+				</STOPS>
+				<SMSCODE>
+					<SMS>3534</SMS>
+					<SMS>7503</SMS>
+					<SMS>3121</SMS>
+					<SMS>7411</SMS>
+					<SMS>3513</SMS>
+					<SMS>3112</SMS>
+					<SMS>7339</SMS>
+					<SMS>3511</SMS>
+					<SMS>4568</SMS>
+					<SMS>1625</SMS>
+					<SMS>3534</SMS>
+				</SMSCODE>
+				<SERVICE_JOURNEYS>
+					<SERVICE_JOURNEY serviceJourneyNumber="644" index="0" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>6:11A</SJTIME>
+						<SJTIME>6:16A</SJTIME>
+						<SJTIME>6:19A</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1931" index="1" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>6:37</SJTIME>
+						<SJTIME>6:42</SJTIME>
+						<SJTIME>6:45</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="2" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="3" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="4" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="5" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1726" index="6" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:19A</SJTIME>
+						<SJTIME>6:23A</SJTIME>
+						<SJTIME>6:33/:35A</SJTIME>
+						<SJTIME>6:40/:45A</SJTIME>
+						<SJTIME>6:51A</SJTIME>
+						<SJTIME>6:54A</SJTIME>
+						<SJTIME>6:59A</SJTIME>
+						<SJTIME>7:01A</SJTIME>
+						<SJTIME>7:11</SJTIME>
+						<SJTIME>7:16</SJTIME>
+						<SJTIME>7:19</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="878" index="7" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>7:20<SJTFNS><SJTFN>C</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="886" index="8" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:45</SJTIME>
+						<SJTIME>6:50</SJTIME>
+						<SJTIME>7:00</SJTIME>
+						<SJTIME>7:07</SJTIME>
+						<SJTIME>7:14</SJTIME>
+						<SJTIME>7:19</SJTIME>
+						<SJTIME>7:25</SJTIME>
+						<SJTIME>7:28</SJTIME>
+						<SJTIME>7:38</SJTIME>
+						<SJTIME>7:44</SJTIME>
+						<SJTIME>7:48</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1338" index="9" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>7:19</SJTIME>
+						<SJTIME>7:24</SJTIME>
+						<SJTIME>7:40</SJTIME>
+						<SJTIME>7:48</SJTIME>
+						<SJTIME>7:56</SJTIME>
+						<SJTIME>8:01</SJTIME>
+						<SJTIME>8:06</SJTIME>
+						<SJTIME>8:09</SJTIME>
+						<SJTIME>8:19<SJTFNS><SJTFN>D</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>8:26</SJTIME>
+						<SJTIME>8:30</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2656" index="10" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>7:55</SJTIME>
+						<SJTIME>8:01</SJTIME>
+						<SJTIME>8:11</SJTIME>
+						<SJTIME>8:19</SJTIME>
+						<SJTIME>8:27</SJTIME>
+						<SJTIME>8:31</SJTIME>
+						<SJTIME>8:37</SJTIME>
+						<SJTIME>8:40</SJTIME>
+						<SJTIME>8:49<SJTFNS><SJTFN>D</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>8:57</SJTIME>
+						<SJTIME>9:01</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="502" index="11" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>8:35</SJTIME>
+						<SJTIME>8:41</SJTIME>
+						<SJTIME>8:51</SJTIME>
+						<SJTIME>8:59</SJTIME>
+						<SJTIME>9:07</SJTIME>
+						<SJTIME>9:11</SJTIME>
+						<SJTIME>9:17</SJTIME>
+						<SJTIME>9:20</SJTIME>
+						<SJTIME>9:29<SJTFNS><SJTFN>D</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>9:37</SJTIME>
+						<SJTIME>9:41</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1445" index="12" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>9:05</SJTIME>
+						<SJTIME>9:11</SJTIME>
+						<SJTIME>9:21</SJTIME>
+						<SJTIME>9:29</SJTIME>
+						<SJTIME>9:37</SJTIME>
+						<SJTIME>9:41</SJTIME>
+						<SJTIME>9:47</SJTIME>
+						<SJTIME>9:50</SJTIME>
+						<SJTIME>10:00</SJTIME>
+						<SJTIME>10:06</SJTIME>
+						<SJTIME>10:10</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2644" index="13" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>9:45</SJTIME>
+						<SJTIME>9:51</SJTIME>
+						<SJTIME>10:01</SJTIME>
+						<SJTIME>10:09</SJTIME>
+						<SJTIME>10:17</SJTIME>
+						<SJTIME>10:21</SJTIME>
+						<SJTIME>10:27</SJTIME>
+						<SJTIME>10:30</SJTIME>
+						<SJTIME>10:40</SJTIME>
+						<SJTIME>10:46</SJTIME>
+						<SJTIME>10:50</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2956" index="14" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>10:15</SJTIME>
+						<SJTIME>10:21</SJTIME>
+						<SJTIME>10:31</SJTIME>
+						<SJTIME>10:39</SJTIME>
+						<SJTIME>10:47</SJTIME>
+						<SJTIME>10:51</SJTIME>
+						<SJTIME>10:57</SJTIME>
+						<SJTIME>11:00</SJTIME>
+						<SJTIME>11:10</SJTIME>
+						<SJTIME>11:16</SJTIME>
+						<SJTIME>11:20</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="100" index="15" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>10:55</SJTIME>
+						<SJTIME>11:01</SJTIME>
+						<SJTIME>11:11</SJTIME>
+						<SJTIME>11:19</SJTIME>
+						<SJTIME>11:27</SJTIME>
+						<SJTIME>11:31</SJTIME>
+						<SJTIME>11:37</SJTIME>
+						<SJTIME>11:40</SJTIME>
+						<SJTIME>11:50</SJTIME>
+						<SJTIME>11:56</SJTIME>
+						<SJTIME>12:00P</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="188" index="16" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>11:25</SJTIME>
+						<SJTIME>11:31</SJTIME>
+						<SJTIME>11:41</SJTIME>
+						<SJTIME>11:49</SJTIME>
+						<SJTIME>11:57</SJTIME>
+						<SJTIME>12:01P</SJTIME>
+						<SJTIME>12:07P</SJTIME>
+						<SJTIME>12:10P</SJTIME>
+						<SJTIME>12:19P<SJTFNS><SJTFN>D</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>12:27P</SJTIME>
+						<SJTIME>12:31</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1709" index="17" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>12:05P</SJTIME>
+						<SJTIME>12:11P</SJTIME>
+						<SJTIME>12:21P</SJTIME>
+						<SJTIME>12:29P</SJTIME>
+						<SJTIME>12:37P</SJTIME>
+						<SJTIME>12:41</SJTIME>
+						<SJTIME>12:47</SJTIME>
+						<SJTIME>12:50</SJTIME>
+						<SJTIME>1:00</SJTIME>
+						<SJTIME>1:06</SJTIME>
+						<SJTIME>1:10</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2667" index="18" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>12:35</SJTIME>
+						<SJTIME>12:41</SJTIME>
+						<SJTIME>12:51</SJTIME>
+						<SJTIME>12:59</SJTIME>
+						<SJTIME>1:07</SJTIME>
+						<SJTIME>1:11</SJTIME>
+						<SJTIME>1:17</SJTIME>
+						<SJTIME>1:20</SJTIME>
+						<SJTIME>1:30</SJTIME>
+						<SJTIME>1:36</SJTIME>
+						<SJTIME>1:40</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="19" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="20" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1716" index="21" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>1:15</SJTIME>
+						<SJTIME>1:21</SJTIME>
+						<SJTIME>1:31</SJTIME>
+						<SJTIME>1:39</SJTIME>
+						<SJTIME>1:47</SJTIME>
+						<SJTIME>1:51</SJTIME>
+						<SJTIME>1:57</SJTIME>
+						<SJTIME>2:00</SJTIME>
+						<SJTIME>2:10</SJTIME>
+						<SJTIME>2:16</SJTIME>
+						<SJTIME>2:20</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="22" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1409" index="23" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>1:45</SJTIME>
+						<SJTIME>1:51</SJTIME>
+						<SJTIME>2:01</SJTIME>
+						<SJTIME>2:09</SJTIME>
+						<SJTIME>2:17</SJTIME>
+						<SJTIME>2:22</SJTIME>
+						<SJTIME>2:27</SJTIME>
+						<SJTIME>2:30</SJTIME>
+						<SJTIME>2:39/:47</SJTIME>
+						<SJTIME>2:53</SJTIME>
+						<SJTIME>2:57</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="4453" index="24" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>3:01<SJTFNS><SJTFN>E</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="4454" index="25" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>3:06<SJTFNS><SJTFN>R</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2673" index="26" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>2:25</SJTIME>
+						<SJTIME>2:31</SJTIME>
+						<SJTIME>2:41</SJTIME>
+						<SJTIME>2:49</SJTIME>
+						<SJTIME>2:57</SJTIME>
+						<SJTIME>3:01</SJTIME>
+						<SJTIME>3:07</SJTIME>
+						<SJTIME>3:10</SJTIME>
+						<SJTIME>3:19<SJTFNS><SJTFN>D</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>3:27</SJTIME>
+						<SJTIME>3:31</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2490" index="27" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>2:58</SJTIME>
+						<SJTIME>3:04</SJTIME>
+						<SJTIME>3:14</SJTIME>
+						<SJTIME>3:21</SJTIME>
+						<SJTIME>3:29</SJTIME>
+						<SJTIME>3:33</SJTIME>
+						<SJTIME>3:39</SJTIME>
+						<SJTIME>3:42</SJTIME>
+						<SJTIME>3:52</SJTIME>
+						<SJTIME>3:58</SJTIME>
+						<SJTIME>4:02</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2143" index="28" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>3:40</SJTIME>
+						<SJTIME>3:46</SJTIME>
+						<SJTIME>3:56</SJTIME>
+						<SJTIME>4:04</SJTIME>
+						<SJTIME>4:12</SJTIME>
+						<SJTIME>4:16</SJTIME>
+						<SJTIME>4:22</SJTIME>
+						<SJTIME>4:25</SJTIME>
+						<SJTIME>4:35</SJTIME>
+						<SJTIME>4:41</SJTIME>
+						<SJTIME>4:45</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="83" index="29" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>4:10</SJTIME>
+						<SJTIME>4:16</SJTIME>
+						<SJTIME>4:26</SJTIME>
+						<SJTIME>4:34</SJTIME>
+						<SJTIME>4:42</SJTIME>
+						<SJTIME>4:46</SJTIME>
+						<SJTIME>4:52</SJTIME>
+						<SJTIME>4:55</SJTIME>
+						<SJTIME>5:05</SJTIME>
+						<SJTIME>5:11</SJTIME>
+						<SJTIME>5:15</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1610" index="30" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>4:50</SJTIME>
+						<SJTIME>4:56</SJTIME>
+						<SJTIME>5:06</SJTIME>
+						<SJTIME>5:14</SJTIME>
+						<SJTIME>5:22</SJTIME>
+						<SJTIME>5:26</SJTIME>
+						<SJTIME>5:32</SJTIME>
+						<SJTIME>5:35</SJTIME>
+						<SJTIME>5:45</SJTIME>
+						<SJTIME>5:51</SJTIME>
+						<SJTIME>5:55</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1067" index="31" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>5:20</SJTIME>
+						<SJTIME>5:26</SJTIME>
+						<SJTIME>5:36</SJTIME>
+						<SJTIME>5:44</SJTIME>
+						<SJTIME>5:52</SJTIME>
+						<SJTIME>5:56</SJTIME>
+						<SJTIME>6:02</SJTIME>
+						<SJTIME>6:05</SJTIME>
+						<SJTIME>6:15</SJTIME>
+						<SJTIME>6:21</SJTIME>
+						<SJTIME>6:25</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2247" index="32" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:00</SJTIME>
+						<SJTIME>6:06</SJTIME>
+						<SJTIME>6:16</SJTIME>
+						<SJTIME>6:24</SJTIME>
+						<SJTIME>6:32</SJTIME>
+						<SJTIME>6:36</SJTIME>
+						<SJTIME>6:42</SJTIME>
+						<SJTIME>6:45</SJTIME>
+						<SJTIME>6:55</SJTIME>
+						<SJTIME>7:01</SJTIME>
+						<SJTIME>7:05</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2147" index="33" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:28</SJTIME>
+						<SJTIME>6:34</SJTIME>
+						<SJTIME>6:44</SJTIME>
+						<SJTIME>6:52<SJTFNS><SJTFN>#</SJTFN><SJTFN>X</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1214" index="34" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>7:08</SJTIME>
+						<SJTIME>7:14</SJTIME>
+						<SJTIME>7:24</SJTIME>
+						<SJTIME>7:32<SJTFNS><SJTFN>#</SJTFN><SJTFN>X</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+				</SERVICE_JOURNEYS>
+				<TRIP_CONSTRAINTS_TEXTS>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>#</SYMBOL><TEXT>End of Route</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>C</SYMBOL><TEXT>See School Day/Route Footnotes on page 75.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>D</SYMBOL><TEXT>This trip serves the Clark Road DSC Facility. Trips serving the Clark Road facility leave regular route at Duncan &amp; Clark via Clark to DSC to Clark to Duncan to regular 9A Brown.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>E</SYMBOL><TEXT>See School Day/Route Footnotes on page 74.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>R</SYMBOL><TEXT>See School Day/Route Footnotes on page 74.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>X</SYMBOL><TEXT>If passengers are still aboard, these trips will operate as far as Fourth &amp; Kirby following the regular 9A Brown route.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+				</TRIP_CONSTRAINTS_TEXTS>
+				<FOOTNOTES>
+				</FOOTNOTES>
+			</TYPE_OF_DAY>
+		</DIRECTION>
+		<DIRECTION direction="12">
+			<LINEBAND>COUNTER-CLOCKWISE (PARKLAND TO SOUTHWOOD TO CAMPUS TO PARKLAND)</LINEBAND>
+			<STRING_OF_BEADS />
+			<DIRECTION_TEXT>COUNTER-CLOCKWISE</DIRECTION_TEXT>
+			<TYPE_OF_DAY typeofday="0">
+				<TYPE_OF_DAY_TEXT />
+			<HEADER_LINES>
+			</HEADER_LINES>
+				<COLUMNINFO sum="69" EOR="2">
+					<COLUMN idx="1" w="6" />
+					<COLUMN idx="2" w="7" />
+					<COLUMN idx="3" w="8" />
+					<COLUMN idx="4" w="6" />
+					<COLUMN idx="5" w="6" />
+					<COLUMN idx="6" w="8" />
+					<COLUMN idx="7" w="8" EOR="true" />
+					<COLUMN idx="8" w="8" />
+					<COLUMN idx="9" w="6" />
+					<COLUMN idx="10" w="6" EOR="true" />
+				</COLUMNINFO>
+				<STOPS>
+					<STOP stopnumber="2289" sms="3534" tpID="M" stopshortname="PKLN">Parkland College (Main Stop)</STOP>
+					<STOP stopnumber="2692" sms="1625" tpID="R" stopshortname="CLTNPMNA">Clayton &amp; Pomona (NW Corner)</STOP>
+					<STOP stopnumber="6896" sms="4568" tpID="B" stopshortname="RNDBRNRD">Round Barn Road (North Side)</STOP>
+					<STOP stopnumber="1675" sms="3511" tpID="S" stopshortname="WDSRWNCH">Windsor &amp; Winchester (NW Corner)</STOP>
+					<STOP stopnumber="2630" sms="7339" tpID="O" stopshortname="WDSRGLN">Windsor &amp; Galen (NE Far Side)</STOP>
+					<STOP stopnumber="34" sms="3513" tpID="Q" stopshortname="E14">Lot E-14 (South Shelter)</STOP>
+					<STOP stopnumber="157" sms="7411" tpID="T" stopshortname="PLAZA">Transit Plaza (NE Platform)</STOP>
+					<STOP stopnumber="287" sms="3121" tpID="C" stopshortname="IT">Illinois Terminal (Platform B)</STOP>
+					<STOP stopnumber="2257" sms="7503" tpID="J" stopshortname="BRADMCNLY">Bradley &amp; McKinley (NE Corner)</STOP>
+					<STOP stopnumber="2289" sms="3534" tpID="M" stopshortname="PKLN">Parkland College (Main Stop)</STOP>
+				</STOPS>
+				<SMSCODE>
+					<SMS>3534</SMS>
+					<SMS>1625</SMS>
+					<SMS>4568</SMS>
+					<SMS>3511</SMS>
+					<SMS>7339</SMS>
+					<SMS>3513</SMS>
+					<SMS>7411</SMS>
+					<SMS>3121</SMS>
+					<SMS>7503</SMS>
+					<SMS>3534</SMS>
+				</SMSCODE>
+				<SERVICE_JOURNEYS>
+					<SERVICE_JOURNEY serviceJourneyNumber="4452" index="0" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>6:29A<SJTFNS><SJTFN>V</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>6:35A</SJTIME>
+						<SJTIME>6:40A</SJTIME>
+						<SJTIME>6:45A<SJTFNS><SJTFN>#</SJTFN></SJTFNS></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="995" index="1" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>6:16A</SJTIME>
+						<SJTIME>6:23A</SJTIME>
+						<SJTIME>6:25A</SJTIME>
+						<SJTIME>6:35A</SJTIME>
+						<SJTIME>6:42/:45</SJTIME>
+						<SJTIME>6:51</SJTIME>
+						<SJTIME>7:00</SJTIME>
+						<SJTIME>7:05</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1654" index="2" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>6:58</SJTIME>
+						<SJTIME>7:06</SJTIME>
+						<SJTIME>7:15</SJTIME>
+						<SJTIME>7:20</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2341" index="3" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>7:01</SJTIME>
+						<SJTIME>7:09</SJTIME>
+						<SJTIME>7:11</SJTIME>
+						<SJTIME>7:22</SJTIME>
+						<SJTIME>7:27</SJTIME>
+						<SJTIME>7:35/:40</SJTIME>
+						<SJTIME>7:50</SJTIME>
+						<SJTIME>7:56</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="121" index="4" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>7:23<SJTFNS><SJTFN>W</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2416" index="5" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>7:05A</SJTIME>
+						<SJTIME>7:08A</SJTIME>
+						<SJTIME>7:15</SJTIME>
+						<SJTIME>7:24</SJTIME>
+						<SJTIME>7:28</SJTIME>
+						<SJTIME>7:39/:42</SJTIME>
+						<SJTIME>7:50</SJTIME>
+						<SJTIME>7:59</SJTIME>
+						<SJTIME>8:09</SJTIME>
+						<SJTIME>8:15<SJTFNS><SJTFN>#</SJTFN></SJTFNS></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2598" index="6" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>7:25</SJTIME>
+						<SJTIME>7:28</SJTIME>
+						<SJTIME>7:35</SJTIME>
+						<SJTIME>7:45</SJTIME>
+						<SJTIME>7:48</SJTIME>
+						<SJTIME>8:10</SJTIME>
+						<SJTIME>8:18</SJTIME>
+						<SJTIME>8:27</SJTIME>
+						<SJTIME>8:37</SJTIME>
+						<SJTIME>8:43</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="7" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2067" index="8" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>8:00</SJTIME>
+						<SJTIME>8:03<SJTFNS><SJTFN>C</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>8:14</SJTIME>
+						<SJTIME>8:24</SJTIME>
+						<SJTIME>8:28</SJTIME>
+						<SJTIME>8:40</SJTIME>
+						<SJTIME>8:48</SJTIME>
+						<SJTIME>8:57</SJTIME>
+						<SJTIME>9:07</SJTIME>
+						<SJTIME>9:13</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="962" index="9" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>8:45</SJTIME>
+						<SJTIME>8:49</SJTIME>
+						<SJTIME>8:58</SJTIME>
+						<SJTIME>9:07</SJTIME>
+						<SJTIME>9:10</SJTIME>
+						<SJTIME>9:21</SJTIME>
+						<SJTIME>9:29</SJTIME>
+						<SJTIME>9:38</SJTIME>
+						<SJTIME>9:48</SJTIME>
+						<SJTIME>9:54</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2298" index="10" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>9:20</SJTIME>
+						<SJTIME>9:24</SJTIME>
+						<SJTIME>9:33</SJTIME>
+						<SJTIME>9:42</SJTIME>
+						<SJTIME>9:45</SJTIME>
+						<SJTIME>9:56</SJTIME>
+						<SJTIME>10:04</SJTIME>
+						<SJTIME>10:13</SJTIME>
+						<SJTIME>10:23</SJTIME>
+						<SJTIME>10:29</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1169" index="11" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>9:55</SJTIME>
+						<SJTIME>9:59</SJTIME>
+						<SJTIME>10:08</SJTIME>
+						<SJTIME>10:17</SJTIME>
+						<SJTIME>10:20</SJTIME>
+						<SJTIME>10:31</SJTIME>
+						<SJTIME>10:39</SJTIME>
+						<SJTIME>10:48</SJTIME>
+						<SJTIME>10:58</SJTIME>
+						<SJTIME>11:04</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2852" index="12" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>10:30</SJTIME>
+						<SJTIME>10:34</SJTIME>
+						<SJTIME>10:43</SJTIME>
+						<SJTIME>10:52</SJTIME>
+						<SJTIME>10:55</SJTIME>
+						<SJTIME>11:06</SJTIME>
+						<SJTIME>11:14</SJTIME>
+						<SJTIME>11:23</SJTIME>
+						<SJTIME>11:33</SJTIME>
+						<SJTIME>11:39</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2072" index="13" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>11:05</SJTIME>
+						<SJTIME>11:09</SJTIME>
+						<SJTIME>11:18</SJTIME>
+						<SJTIME>11:27</SJTIME>
+						<SJTIME>11:30</SJTIME>
+						<SJTIME>11:41</SJTIME>
+						<SJTIME>11:49</SJTIME>
+						<SJTIME>11:58</SJTIME>
+						<SJTIME>12:08P</SJTIME>
+						<SJTIME>12:14P</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="595" index="14" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>11:40</SJTIME>
+						<SJTIME>11:44</SJTIME>
+						<SJTIME>11:53</SJTIME>
+						<SJTIME>12:02P</SJTIME>
+						<SJTIME>12:05P</SJTIME>
+						<SJTIME>12:16P</SJTIME>
+						<SJTIME>12:24P</SJTIME>
+						<SJTIME>12:33P</SJTIME>
+						<SJTIME>12:43</SJTIME>
+						<SJTIME>12:49</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1674" index="15" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>12:15P</SJTIME>
+						<SJTIME>12:19P<SJTFNS><SJTFN>C</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>12:28P</SJTIME>
+						<SJTIME>12:37</SJTIME>
+						<SJTIME>12:40</SJTIME>
+						<SJTIME>12:51</SJTIME>
+						<SJTIME>12:59</SJTIME>
+						<SJTIME>1:08</SJTIME>
+						<SJTIME>1:18</SJTIME>
+						<SJTIME>1:24</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="239" index="16" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>12:49</SJTIME>
+						<SJTIME>12:53</SJTIME>
+						<SJTIME>1:02</SJTIME>
+						<SJTIME>1:11</SJTIME>
+						<SJTIME>1:14</SJTIME>
+						<SJTIME>1:25</SJTIME>
+						<SJTIME>1:33</SJTIME>
+						<SJTIME>1:42</SJTIME>
+						<SJTIME>1:52</SJTIME>
+						<SJTIME>1:58</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2939" index="17" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>1:29</SJTIME>
+						<SJTIME>1:33</SJTIME>
+						<SJTIME>1:42</SJTIME>
+						<SJTIME>1:51</SJTIME>
+						<SJTIME>1:54</SJTIME>
+						<SJTIME>2:05</SJTIME>
+						<SJTIME>2:13</SJTIME>
+						<SJTIME>2:22</SJTIME>
+						<SJTIME>2:32</SJTIME>
+						<SJTIME>2:38</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2979" index="18" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>1:59</SJTIME>
+						<SJTIME>2:03</SJTIME>
+						<SJTIME>2:12</SJTIME>
+						<SJTIME>2:21</SJTIME>
+						<SJTIME>2:24</SJTIME>
+						<SJTIME>2:35</SJTIME>
+						<SJTIME>2:43</SJTIME>
+						<SJTIME>2:52</SJTIME>
+						<SJTIME>3:02</SJTIME>
+						<SJTIME>3:08</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="" index="19" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>2:57<SJTFNS><SJTFN>E</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="" index="20" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME>3:09<SJTFNS><SJTFN>F</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1747" index="21" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>2:39</SJTIME>
+						<SJTIME>2:43</SJTIME>
+						<SJTIME>2:50/:52</SJTIME>
+						<SJTIME>3:07</SJTIME>
+						<SJTIME>3:10</SJTIME>
+						<SJTIME>3:21</SJTIME>
+						<SJTIME>3:29</SJTIME>
+						<SJTIME>3:38</SJTIME>
+						<SJTIME>3:48</SJTIME>
+						<SJTIME>3:54</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="4455" index="22" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME>3:03<SJTFNS><SJTFN>E</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2502" index="23" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>3:09</SJTIME>
+						<SJTIME>3:13<SJTFNS><SJTFN>C</SJTFN></SJTFNS></SJTIME>
+						<SJTIME>3:22</SJTIME>
+						<SJTIME>3:37</SJTIME>
+						<SJTIME>3:40</SJTIME>
+						<SJTIME>3:51</SJTIME>
+						<SJTIME>3:59</SJTIME>
+						<SJTIME>4:08</SJTIME>
+						<SJTIME>4:18</SJTIME>
+						<SJTIME>4:24</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="4456" index="24" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME>3:17<SJTFNS><SJTFN>F</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="25" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="493" index="26" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>3:55</SJTIME>
+						<SJTIME>3:59</SJTIME>
+						<SJTIME>4:08</SJTIME>
+						<SJTIME>4:17</SJTIME>
+						<SJTIME>4:20</SJTIME>
+						<SJTIME>4:31</SJTIME>
+						<SJTIME>4:39</SJTIME>
+						<SJTIME>4:48</SJTIME>
+						<SJTIME>4:58</SJTIME>
+						<SJTIME>5:04</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2497" index="27" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>4:25</SJTIME>
+						<SJTIME>4:29</SJTIME>
+						<SJTIME>4:38</SJTIME>
+						<SJTIME>4:47</SJTIME>
+						<SJTIME>4:50</SJTIME>
+						<SJTIME>5:01</SJTIME>
+						<SJTIME>5:09</SJTIME>
+						<SJTIME>5:18</SJTIME>
+						<SJTIME>5:28</SJTIME>
+						<SJTIME>5:34</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1398" index="28" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>5:10</SJTIME>
+						<SJTIME>5:14</SJTIME>
+						<SJTIME>5:23</SJTIME>
+						<SJTIME>5:32</SJTIME>
+						<SJTIME>5:35</SJTIME>
+						<SJTIME>5:46</SJTIME>
+						<SJTIME>5:54</SJTIME>
+						<SJTIME>6:03</SJTIME>
+						<SJTIME>6:13</SJTIME>
+						<SJTIME>6:19</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="2568" index="29" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>5:40</SJTIME>
+						<SJTIME>5:44</SJTIME>
+						<SJTIME>5:53</SJTIME>
+						<SJTIME>6:02</SJTIME>
+						<SJTIME>6:05</SJTIME>
+						<SJTIME>6:16</SJTIME>
+						<SJTIME>6:24</SJTIME>
+						<SJTIME>6:33</SJTIME>
+						<SJTIME>6:43</SJTIME>
+						<SJTIME>6:49</SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="1762" index="30" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:25</SJTIME>
+						<SJTIME>6:29</SJTIME>
+						<SJTIME>6:38</SJTIME>
+						<SJTIME>6:47</SJTIME>
+						<SJTIME>6:50</SJTIME>
+						<SJTIME>7:01</SJTIME>
+						<SJTIME>7:09<SJTFNS><SJTFN>#</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY serviceJourneyNumber="984" index="31" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME>6:50</SJTIME>
+						<SJTIME>6:54</SJTIME>
+						<SJTIME>7:03</SJTIME>
+						<SJTIME>7:12</SJTIME>
+						<SJTIME>7:15</SJTIME>
+						<SJTIME>7:26</SJTIME>
+						<SJTIME>7:34<SJTFNS><SJTFN>#</SJTFN></SJTFNS></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="32" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="33" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+					<SERVICE_JOURNEY index="34" empty="true" >
+						<SJFOOTNOTES>
+						</SJFOOTNOTES>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+						<SJTIME></SJTIME>
+					</SERVICE_JOURNEY>
+				</SERVICE_JOURNEYS>
+				<TRIP_CONSTRAINTS_TEXTS>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>#</SYMBOL><TEXT>End of Route</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>C</SYMBOL><TEXT>This trip serves the Clark &amp; Duncan area via Duncan to Clark, then west on Clark to DSC and turn around to Duncan to Springfield and regular route.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>E</SYMBOL><TEXT>See School Day/Route Footnotes on page 74.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>F</SYMBOL><TEXT>See School Day/Route Footnotes on page 74.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>V</SYMBOL><TEXT>This trip is continued from the 22 Illini. Please refer to the 22 Illini for exact routes and schedule.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+					<TRIP_CONSTRAINTS_TEXT>
+						<SYMBOL>W</SYMBOL><TEXT>See School Day/Route Footnotes on page 74.</TEXT>
+					</TRIP_CONSTRAINTS_TEXT>
+				</TRIP_CONSTRAINTS_TEXTS>
+				<FOOTNOTES>
+				</FOOTNOTES>
+			</TYPE_OF_DAY>
+		</DIRECTION>
+	</ROUTE>
+</TIMETABLE>

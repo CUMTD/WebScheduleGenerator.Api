@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace WebScheduleGenerator.Api.Error;
+namespace WebScheduleGenerator.Api.Errors;
 
 public class ServerError : ApiError
 {

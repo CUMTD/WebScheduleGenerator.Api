@@ -1,20 +1,23 @@
 using System.Text.RegularExpressions;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.Schedule;
-using WebScheduleGenerator.Init.Serialization;
+using WebScheduleGenerator.Init.Serialization.WebSchedule;
 
 namespace WebScheduleGenerator.Init;
 
-public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
+public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable, ProcessingResult>
 {
 	[GeneratedRegex(@"\(([^)]*)\)")]
 	private static partial Regex ParenthesesRegex();
 
 	public Task<ProcessingResult> ConvertScheduleAsync(InitTimetable schedule, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+		ValidateSchedule(schedule);
 		var timetables = new List<Timetable>();
 		foreach (var direction in schedule.Route.Directions)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			var converted = DirectionToTimetable(schedule, direction, cancellationToken);
 			timetables.Add(converted);
 		}
@@ -22,8 +25,36 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		return Task.FromResult(new ProcessingResult(timetables));
 	}
 
+	private static void ValidateSchedule(InitTimetable schedule)
+	{
+		if (schedule is null ||
+			schedule.Route is null ||
+			schedule.Route.RouteInfo is null ||
+			schedule.Route.Directions is null)
+		{
+			throw new InvalidDataException("The INIT timetable is missing required route or direction data.");
+		}
+
+		foreach (var direction in schedule.Route.Directions)
+		{
+			if (direction is null ||
+				direction.Daytype is null ||
+				direction.Daytype.Stops is null ||
+				direction.Daytype.ServiceJournies is null)
+			{
+				throw new InvalidDataException("The INIT timetable contains incomplete direction data.");
+			}
+
+			if (direction.Daytype.ServiceJournies.Any(serviceJourney => serviceJourney is null || serviceJourney.Times is null))
+			{
+				throw new InvalidDataException("The INIT timetable contains a service journey without times.");
+			}
+		}
+	}
+
 	public Task<ProcessingResult> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
 		var timetable = InitXmlParser.Deserialize(schedule);
 		return ConvertScheduleAsync(timetable, cancellationToken);
 	}
@@ -37,7 +68,7 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 			Route = RouteInfoToRoute(timetable.Route),
 			Direction = direction.ShortDirection,
 			Stops = stops,
-			Rows = DirectionToRows(direction),
+			Rows = DirectionToRows(direction, cancellationToken),
 			Footnotes = DirectionToFootnotes(direction)
 		};
 	}
@@ -47,17 +78,17 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		var stops = new List<Stop>();
 		foreach (var stop in direction.Daytype.Stops)
 		{
-			var converted = StopToEntityStop(stop, cancellationToken);
+			cancellationToken.ThrowIfCancellationRequested();
+			var converted = StopToEntityStop(stop);
 
 			stops.Add(converted);
 		}
 		return [.. stops];
 	}
 
-	private Stop StopToEntityStop(InitStop stop, CancellationToken cancellationToken) => new()
+	private Stop StopToEntityStop(InitStop stop) => new()
 	{
 		Id = stop.Id,
-		// remove  eveything in parentheses from the name
 		Name = ParenthesesRegex().Replace(stop.Name, string.Empty).Trim(),
 		Parentheses = GetParentheses(stop.Name),
 		SmsCode = stop.SmsCode,
@@ -71,15 +102,17 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		Name = route.RouteInfo.Name
 	};
 
-	private static Row[] DirectionToRows(InitDirection direction)
+	private static Row[] DirectionToRows(InitDirection direction, CancellationToken cancellationToken)
 	{
 		var columns = new List<Row>();
 
 		foreach (var sj in direction.Daytype.ServiceJournies)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			var times = new List<Time>();
 			foreach (var sjt in sj.Times)
 			{
+				cancellationToken.ThrowIfCancellationRequested();
 				var time = TimeToEntityTime(direction.Daytype.AllFootnotes, sjt);
 				times.Add(time);
 			}
@@ -152,7 +185,6 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		return null;
 	}
 
-
 	private static string GetAnchorFromSymbol(string symbol) => symbol switch
 	{
 		"🞛" => "eor",
@@ -164,6 +196,6 @@ public partial class InitScheduleConverter() : IScheduleConverter<InitTimetable>
 		"#" => "🞛",
 		_ => symbol,
 	};
-	private static string GetParentheses(string name) => ParenthesesRegex().Match(name).Groups[1].Value;
 
+	private static string GetParentheses(string name) => ParenthesesRegex().Match(name).Groups[1].Value;
 }
