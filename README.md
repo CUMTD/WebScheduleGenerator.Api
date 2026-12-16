@@ -23,6 +23,22 @@ Swagger UI is available at the application root, and the OpenAPI 3.0 document
 is available at `/swagger/v1.0/swagger.json`. Both are available in all
 environments.
 
+## Health checks
+
+`/healthz` is a process-only probe and does not check dependencies.
+`/healthz/dependencies` reports the overall status and each check's name,
+status, and duration in milliseconds, without exposing error details.
+It returns HTTP 200 for healthy or degraded status and HTTP 503 for unhealthy.
+
+The dependency endpoint runs a query against the SQL Server configured by
+`ConnectionStrings:Stopwatch` and checks `/health` on the Seq server configured
+under `Serilog:WriteTo`. Each check has a five-second timeout. SQL Server
+failures or missing configuration are unhealthy; Seq failures or missing
+configuration are degraded. Azure Key Vault is not checked. These endpoints
+are unauthenticated, so restrict network access where necessary. Invalid
+logging configuration can prevent the application from starting, in which
+case neither endpoint is available.
+
 ## GitHub Actions
 
 The required `build` and `Analyze (csharp)` checks run on pull requests to

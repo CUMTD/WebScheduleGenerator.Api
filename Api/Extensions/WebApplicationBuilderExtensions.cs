@@ -12,6 +12,7 @@ using Mtd.Stopwatch.Infrastructure.EFCore.Repositories.Transit;
 using Serilog;
 using WebScheduleGenerator.Api.Config;
 using WebScheduleGenerator.Api.Formatters;
+using WebScheduleGenerator.Api.Health;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Init;
 using WebScheduleGenerator.Init.Serialization.ShelterBoardSchedule;
@@ -89,7 +90,11 @@ internal static class WebApplicationBuilderExtensions
 
 	private static WebApplicationBuilder ConfigureApi(this WebApplicationBuilder builder)
 	{
-		_ = builder.Services.AddHealthChecks();
+		_ = builder.Services.AddHttpClient(SeqHealthCheck.ClientName)
+			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+		_ = builder.Services.AddHealthChecks()
+			.AddCheck<StopwatchHealthCheck>("stopwatch", timeout: TimeSpan.FromSeconds(5))
+			.AddCheck<SeqHealthCheck>("seq", failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, timeout: TimeSpan.FromSeconds(5));
 
 		_ = builder.Services.AddControllers(options =>
 		{
