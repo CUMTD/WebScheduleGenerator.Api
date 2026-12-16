@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
-using WebScheduleGenerator.Api.Errors;
+using WebScheduleGenerator.Api.Error;
 using WebScheduleGenerator.Api.Models;
 
 namespace WebScheduleGenerator.Api.Controllers

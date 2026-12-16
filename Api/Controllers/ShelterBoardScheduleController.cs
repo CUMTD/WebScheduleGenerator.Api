@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Mtd.Stopwatch.Core.Entities.Schedule;
 using Mtd.Stopwatch.Core.Repositories.Schedule;
-using WebScheduleGenerator.Api.Errors;
+using WebScheduleGenerator.Api.Error;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.DepartureBoard;
 using WebScheduleGenerator.Init.Serialization.ShelterBoardSchedule;
