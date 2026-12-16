@@ -310,7 +310,7 @@ namespace WebScheduleGenerator.Init
 			SmsCode = dbStop.SmsCode,
 			Latitude = dbStop.Latitude,
 			Longitude = dbStop.Longitude,
-			isIStop = dbParentStop.IsIStop
+			isIStop = dbParentStop?.IsIStop
 		};
 
 		private static Core.Entities.DepartureBoard.Route RouteToEntityRoute(InitDepartureBoardRoute route) => new()
@@ -717,7 +717,7 @@ namespace WebScheduleGenerator.Init
 				}
 			}
 
-			return firstInterval;
+			return (60 - pattern[^1].Minute + pattern[0].Minute) == firstInterval ? firstInterval : null;
 		}
 
 		private static bool IsCompatibleForPattern(Time reference, Time candidate) =>
