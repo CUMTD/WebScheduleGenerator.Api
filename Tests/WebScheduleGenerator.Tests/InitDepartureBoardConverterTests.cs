@@ -160,6 +160,130 @@ public class InitDepartureBoardConverterTests
 		Assert.Equal("Database unavailable.", exception.Message);
 	}
 
+	[Fact]
+	public async Task MergingUiOnlyAndUntaggedJourneysKeepsDepartureNonUiOnly()
+	{
+		var uiJourney = CreateServiceJourney("8.15A");
+		uiJourney.ServiceJourneyId = "2155__I1_UIMF";
+		var untaggedJourney = CreateServiceJourney("8.15A");
+		untaggedJourney.ServiceJourneyId = string.Empty;
+		var schedule = new InitDepartureBoard
+		{
+			DepartureBoard = new InitDepartureBoardInfo
+			{
+				Validity = "21.12.2025",
+				Stop = new InitDepartureBoardStop
+				{
+					SmsCode = "1234",
+					StopId = "test-stop",
+					TimePointId = "test-stop",
+					Name = "Test stop"
+				},
+				TypeOfDays =
+				[
+					new InitDepartureBoardTypeOfDay
+					{
+						ServiceJourneys = [uiJourney, untaggedJourney],
+						TypeOfDaysText = "MF"
+					}
+				]
+			}
+		};
+		var stop = new DbChildStop("test-stop", "Test stop", "Champaign", 0, 0, "test-parent", DateTime.UtcNow, "America/Chicago", false, true);
+		var dbRoute = new DbRoute(
+			"route-id",
+			"agency-id",
+			"1",
+			"Route",
+			"",
+			"#000000",
+			"#FFFFFF",
+			DateTime.UtcNow,
+			Mtd.Stopwatch.Core.Entities.Transit.RouteType.Bus,
+			null,
+			true)
+		{
+			PublicRouteId = "public-route-id"
+		};
+		var direction = new Direction("Northbound", "NB", "Southbound", "SB")
+		{
+			Id = "direction-id",
+			ZeroName = "Northbound",
+			ZeroShortName = "NB",
+			OneName = "Southbound",
+			OneShortName = "SB",
+			Show = true
+		};
+		var routeGroup = new PublicRouteGroup(1, "Route", "#000000", "#FFFFFF", "direction-id")
+		{
+			Id = "route-group-id",
+			SortNumber = 1,
+			RouteName = "Route",
+			HexColor = "#000000",
+			HexTextColor = "#FFFFFF",
+			DirectionId = "direction-id",
+			Direction = direction
+		};
+		var daytype = new Daytype("Weekday", "Morning", 1)
+		{
+			Id = "daytype-id",
+			Daypart = "Weekday",
+			Timepart = "Morning",
+			SortOrder = 1,
+			DaysOfWeekString = "MTWTF"
+		};
+		var publicRoute = new PublicRoute("1", "daytype-id", "route-group-id")
+		{
+			Id = "public-route-id",
+			RouteNumber = "1",
+			DaytypeId = "daytype-id",
+			PublicRouteGroupId = "route-group-id",
+			FirstTrip = DateTime.UtcNow,
+			LastTrip = DateTime.UtcNow,
+			LastTripAfterMidnight = false,
+			Active = true,
+			Daytype = daytype,
+			PublicRouteGroup = routeGroup
+		};
+
+		var converter = new InitDepartureBoardConverter(
+			CreateProxy<IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>>>(
+				method => method.Name == "GetAllAsync"
+					? Task.FromResult<IReadOnlyCollection<ShelterBoard>>([])
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IParentStopRepository<IReadOnlyCollection<DbParentStop>>>(
+				method => method.Name == "GetByIdentityOrDefaultAsync"
+					? Task.FromResult<DbParentStop?>(null)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IRouteRepository<IReadOnlyCollection<DbRoute>>>(
+				method => method.Name == "GetByIdentityOrDefaultAsync"
+					? Task.FromResult<DbRoute?>(dbRoute)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IDirectionRepository<IReadOnlyCollection<Direction>>>(
+				method => method.Name == "GetByIdentityOrDefaultAsync"
+					? Task.FromResult<Direction?>(direction)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IPublicRouteRepository<IReadOnlyCollection<PublicRoute>>>(
+				method => method.Name == "GetByIdentityWithRouteGroupAsync"
+					? Task.FromResult(publicRoute)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IDaytypeRepository<IReadOnlyCollection<Daytype>>>(
+				method => method.Name == "GetByIdentityAsync"
+					? Task.FromResult(daytype)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			CreateProxy<IStopRepository<DbStop, IReadOnlyCollection<DbStop>>>(
+				method => method.Name == "GetByIdentityAsync"
+					? Task.FromResult<DbStop>(stop)
+					: throw new InvalidOperationException($"Unexpected repository call: {method.Name}")),
+			NullLogger<InitDepartureBoardConverter>.Instance);
+
+		var result = await converter.ConvertScheduleAsync(schedule, CancellationToken.None);
+
+		var route = Assert.Single(Assert.Single(Assert.Single(result.DayTypes).DayTimeParts).Routes);
+		var mergedTime = Assert.IsType<WebScheduleGenerator.Core.Entities.DepartureBoard.Time>(Assert.Single(route.Times));
+		Assert.False(mergedTime.UiOnly);
+	}
+
 	[Theory]
 	[InlineData("5253__SV4_NOSCH_NOUI", false)]
 	[InlineData("2155__I1_UIMF, 5309__I1_THURS", false)]

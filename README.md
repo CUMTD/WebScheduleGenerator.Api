@@ -33,8 +33,9 @@ boards.
 
 `POST /api/pdf/arcgis-bounds` accepts a PDF in multipart field `file` and
 returns the bounds from ArcGIS geospatial metadata, including metadata stored
-through indirect references or compressed PDF objects. Malformed coordinates
-and encrypted PDFs return HTTP 400; uploads over the request limit return 413.
+through indirect references or compressed PDF objects. Malformed or out-of-range
+coordinates and encrypted PDFs return HTTP 400; uploads over the request limit
+return 413.
 
 ## Health checks
 

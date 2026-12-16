@@ -33,7 +33,8 @@ public class OpenApiRegressionTests
 			["KeyVaultUrl"] = "https://example.vault.azure.net/",
 			["EnvPrefix"] = "OpenApiTest_",
 			["Cors:PolicyName"] = "test-policy",
-			["Serilog:MinimumLevel:Default"] = "Fatal"
+			["Serilog:MinimumLevel:Default"] = "Fatal",
+			["Serilog:WriteTo:2:Name"] = "Console"
 		});
 
 		builder.Configure();

@@ -211,7 +211,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 						var existing = deduplicatedTimes[existingIndex];
 						existing.Time.Footnotes = MergeFootnotes(existing.Time.Footnotes, time.Footnotes);
 						existing.ServiceJourneyIds = MergeServiceJourneyIds(existing.ServiceJourneyIds, serviceJourney.ServiceJourneyId);
-						existing.Time.UiOnly = IsUiOnlyServiceJourneyIdList(existing.ServiceJourneyIds);
+						existing.Time.UiOnly = existing.Time.UiOnly && time.UiOnly;
 						continue;
 					}
 

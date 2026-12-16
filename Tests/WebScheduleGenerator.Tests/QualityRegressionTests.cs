@@ -187,7 +187,9 @@ public class QualityRegressionTests
 	[InlineData("[1e309 0]")]
 	[InlineData("[(not-a-number) -88]")]
 	[InlineData("[40 -88 41]")]
-	public async Task PdfControllerRejectsMalformedOrNonFiniteCoordinateArrays(string coordinates)
+	[InlineData("[100 -88 41 -87]")]
+	[InlineData("[40 -181 41 -87]")]
+	public async Task PdfControllerRejectsMalformedNonFiniteOrOutOfRangeCoordinateArrays(string coordinates)
 	{
 		var content = CreateClassicGeoPdf(coordinates);
 		using var stream = new MemoryStream(content);
@@ -197,6 +199,24 @@ public class QualityRegressionTests
 		var response = await controller.ExtractArcGisBounds(file, CancellationToken.None);
 
 		Assert.IsType<ApiErrorResult<BadRequestError>>(response);
+	}
+
+	[Fact]
+	public async Task PdfControllerAcceptsGeographicCoordinateRangeBoundaries()
+	{
+		var content = CreateClassicGeoPdf("[90 -180 -90 180]");
+		using var stream = new MemoryStream(content);
+		var file = new FormFile(stream, 0, stream.Length, "file", "boundary-bounds.pdf");
+		var controller = new PdfGeospatialController(NullLogger<PdfGeospatialController>.Instance);
+
+		var response = await controller.ExtractArcGisBounds(file, CancellationToken.None);
+
+		var result = Assert.IsType<OkObjectResult>(response);
+		var bounds = Assert.IsType<PdfGeospatialBounds>(result.Value);
+		Assert.Equal(90, bounds.TopLatitude);
+		Assert.Equal(-90, bounds.BottomLatitude);
+		Assert.Equal(180, bounds.RightLongitude);
+		Assert.Equal(-180, bounds.LeftLongitude);
 	}
 
 	[Fact]

@@ -123,8 +123,18 @@ public class PdfGeospatialController(ILogger<PdfGeospatialController> logger) : 
 
 						for (var i = 0; i < values.Length; i += 2)
 						{
-							latitudes.Add(values[i]);
-							longitudes.Add(values[i + 1]);
+							var latitude = values[i];
+							var longitude = values[i + 1];
+							if (latitude is < -90 or > 90 || longitude is < -180 or > 180)
+							{
+								return new ApiErrorResult<BadRequestError>(new BadRequestError
+								{
+									Message = "ArcGIS coordinate metadata in the PDF contains a coordinate outside the valid latitude/longitude ranges."
+								});
+							}
+
+							latitudes.Add(latitude);
+							longitudes.Add(longitude);
 						}
 					}
 				}
