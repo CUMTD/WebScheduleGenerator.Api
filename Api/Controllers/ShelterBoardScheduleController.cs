@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Mtd.Stopwatch.Core.Entities.Schedule;
 using Mtd.Stopwatch.Core.Repositories.Schedule;
 using WebScheduleGenerator.Api.Errors;
+using WebScheduleGenerator.Api;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.DepartureBoard;
 using WebScheduleGenerator.Init.Serialization.ShelterBoardSchedule;
@@ -19,7 +20,9 @@ public class ShelterboardScheduleController(IScheduleConverter<InitDepartureBoar
 	[ProducesResponseType<DepartureBoard>(StatusCodes.Status200OK, "application/json")]
 	[ProducesResponseType<UnauthorizedError>(StatusCodes.Status401Unauthorized, "application/json")]
 	[ProducesResponseType<BadRequestError>(StatusCodes.Status400BadRequest, "application/json")]
+	[ProducesResponseType<PayloadTooLargeError>(StatusCodes.Status413PayloadTooLarge, "application/json")]
 	[ProducesResponseType<ServerError>(StatusCodes.Status500InternalServerError, "application/json")]
+	[RequestSizeLimit(RequestLimits.MaximumRequestBodyBytes)]
 	public async Task<IActionResult> ProcessShelterBoardXml(IFormFile file, CancellationToken cancellationToken)
 	{
 		if (file == null || file.Length == 0)
@@ -27,11 +30,25 @@ public class ShelterboardScheduleController(IScheduleConverter<InitDepartureBoar
 			return new ApiErrorResult<BadRequestError>(new BadRequestError());
 		}
 
+		if (file.Length > RequestLimits.MaximumRequestBodyBytes)
+		{
+			return new ApiErrorResult<PayloadTooLargeError>(new PayloadTooLargeError());
+		}
+
 		DepartureBoard result;
 		try
 		{
 			using var stream = file.OpenReadStream();
 			result = await scheduleConverter.ConvertScheduleAsync(stream, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (InvalidDataException ex)
+		{
+			logger.LogWarning(ex, "invalid shelter board XML upload");
+			return new ApiErrorResult<BadRequestError>(new BadRequestError { Message = "The uploaded XML is invalid." });
 		}
 		catch (Exception ex)
 		{
@@ -46,7 +63,9 @@ public class ShelterboardScheduleController(IScheduleConverter<InitDepartureBoar
 	[ProducesResponseType(typeof(DepartureBoard), StatusCodes.Status200OK, contentType: "application/json")]
 	[ProducesResponseType(typeof(UnauthorizedError), StatusCodes.Status401Unauthorized, contentType: "application/json")]
 	[ProducesResponseType(typeof(BadRequestError), StatusCodes.Status400BadRequest, contentType: "application/json")]
+	[ProducesResponseType(typeof(PayloadTooLargeError), StatusCodes.Status413PayloadTooLarge, contentType: "application/json")]
 	[ProducesResponseType(typeof(ServerError), StatusCodes.Status500InternalServerError, contentType: "application/json")]
+	[RequestSizeLimit(RequestLimits.MaximumRequestBodyBytes)]
 	public async Task<IActionResult> ProcessShelterBoardXml([FromBody] InitDepartureBoard xml, CancellationToken cancellationToken)
 	{
 		if (xml == null)
@@ -58,6 +77,15 @@ public class ShelterboardScheduleController(IScheduleConverter<InitDepartureBoar
 		try
 		{
 			result = await scheduleConverter.ConvertScheduleAsync(xml, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (InvalidDataException ex)
+		{
+			logger.LogWarning(ex, "invalid shelter board XML body");
+			return new ApiErrorResult<BadRequestError>(new BadRequestError { Message = "The XML request is invalid." });
 		}
 		catch (Exception ex)
 		{

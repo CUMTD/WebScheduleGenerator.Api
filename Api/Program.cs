@@ -18,6 +18,7 @@ try
 catch (Exception ex)
 {
 	Log.Fatal(ex, "The {assembly} failed to start correctly.", assembly);
+	throw;
 }
 finally
 {

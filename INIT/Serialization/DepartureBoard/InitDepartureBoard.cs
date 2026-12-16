@@ -8,4 +8,3 @@ public class InitDepartureBoard
 	[XmlElement("DEPARTUREBOARD")]
 	public required InitDepartureBoardInfo DepartureBoard { get; set; }
 }
-

@@ -1,6 +1,5 @@
 using Azure.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Mtd.Stopwatch.Core.Entities.Schedule;
 using Mtd.Stopwatch.Core.Entities.Transit;
@@ -131,9 +130,8 @@ internal static class WebApplicationBuilderExtensions
 
 		});
 
-		var provider = builder.Services.BuildServiceProvider();
-		var corsPolicyName = provider.GetRequiredService<IOptions<Cors>>().Value?.PolicyName
-			?? throw new ArgumentException(nameof(Cors));
+		var corsPolicyName = builder.Configuration.GetValue<string>("Cors:PolicyName")
+			?? throw new ArgumentException("Cors:PolicyName");
 		_ = builder.Services.AddCors(options =>
 		{
 			options.AddPolicy(corsPolicyName, policy => policy

@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using WebScheduleGenerator.Api.Errors;
 using WebScheduleGenerator.Api.Models;
+using WebScheduleGenerator.Api;
 
 namespace WebScheduleGenerator.Api.Controllers;
 
@@ -14,7 +15,9 @@ public partial class PdfGeospatialController(ILogger<PdfGeospatialController> lo
 	[HttpPost, HttpOptions, HttpHead, Consumes("multipart/form-data"), Route("arcgis-bounds")]
 	[ProducesResponseType<PdfGeospatialBounds>(StatusCodes.Status200OK, "application/json")]
 	[ProducesResponseType<BadRequestError>(StatusCodes.Status400BadRequest, "application/json")]
+	[ProducesResponseType<PayloadTooLargeError>(StatusCodes.Status413PayloadTooLarge, "application/json")]
 	[ProducesResponseType<ServerError>(StatusCodes.Status500InternalServerError, "application/json")]
+	[RequestSizeLimit(RequestLimits.MaximumRequestBodyBytes)]
 	public async Task<IActionResult> ExtractArcGisBounds(IFormFile file, CancellationToken cancellationToken)
 	{
 		if (file == null || file.Length == 0)
@@ -25,12 +28,21 @@ public partial class PdfGeospatialController(ILogger<PdfGeospatialController> lo
 			});
 		}
 
+		if (file.Length > RequestLimits.MaximumRequestBodyBytes)
+		{
+			return new ApiErrorResult<PayloadTooLargeError>(new PayloadTooLargeError());
+		}
+
 		string pdfContent;
 		try
 		{
 			using var stream = file.OpenReadStream();
 			using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
 			pdfContent = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
 		}
 		catch (Exception ex)
 		{

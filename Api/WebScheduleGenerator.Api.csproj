@@ -35,4 +35,8 @@
 	  <Folder Include="Swagger\" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="WebScheduleGenerator.Tests" />
+	</ItemGroup>
+
 </Project>

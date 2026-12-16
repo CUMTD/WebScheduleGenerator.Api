@@ -5,6 +5,8 @@
 
 REST API for converting INIT XML exports to JSON data.
 
+Request bodies are limited to 50 MiB.
+
 
 ## License
 

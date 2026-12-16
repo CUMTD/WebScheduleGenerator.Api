@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Serialization;
 using Microsoft.Extensions.Logging;
 using Mtd.Stopwatch.Core.Entities.Schedule;
@@ -29,13 +31,40 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 
 	public Task<DepartureBoard> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
 		var timetable = Deserialize(schedule);
 		return ConvertScheduleAsync(timetable, cancellationToken);
 	}
 
 	public async Task<DepartureBoard> ConvertScheduleAsync(InitDepartureBoard schedule, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+		ValidateSchedule(schedule);
 		return await DepartureBoardToTimetablesAsync(schedule.DepartureBoard, cancellationToken);
+	}
+
+	private static void ValidateSchedule(InitDepartureBoard schedule)
+	{
+		if (schedule is null ||
+			schedule.DepartureBoard is null ||
+			schedule.DepartureBoard.Stop is null ||
+			string.IsNullOrWhiteSpace(schedule.DepartureBoard.Stop.StopId) ||
+			string.IsNullOrWhiteSpace(schedule.DepartureBoard.Validity) ||
+			schedule.DepartureBoard.TypeOfDays is null)
+		{
+			throw new InvalidDataException("The INIT shelter-board XML is missing required departure-board data.");
+		}
+
+		if (schedule.DepartureBoard.TypeOfDays.Any(typeOfDay =>
+			typeOfDay is null ||
+			typeOfDay.ServiceJourneys is null ||
+			typeOfDay.ServiceJourneys.Any(serviceJourney =>
+				serviceJourney is null ||
+				serviceJourney.Route is null ||
+				string.IsNullOrWhiteSpace(serviceJourney.Route.Name))))
+		{
+			throw new InvalidDataException("The INIT shelter-board XML contains incomplete service-journey data.");
+		}
 	}
 
 	private async Task<DepartureBoard> DepartureBoardToTimetablesAsync(InitDepartureBoardInfo departureBoard, CancellationToken cancellationToken)
@@ -46,7 +75,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		var dbStop = await _stopRepository.GetByIdentityAsync(departureBoard.Stop.StopId, cancellationToken);
 		var dbParentStop = await _parentStopRepository.GetByIdentityOrDefaultAsync(dbParentStopId, cancellationToken);
 
-		var stop = await StopToEntityStop(departureBoard.Stop, dbStop, dbParentStop);
+		var stop = StopToEntityStop(departureBoard.Stop, dbStop, dbParentStop);
 		var dayTypeGroups = new Dictionary<string, Dictionary<string, DayTimePartGroup>>(StringComparer.OrdinalIgnoreCase);
 		var dayTypesById = new Dictionary<string, Mtd.Stopwatch.Core.Entities.Schedule.Daytype>(StringComparer.OrdinalIgnoreCase);
 		var mergedFootnotes = new Dictionary<string, Footnote>(StringComparer.OrdinalIgnoreCase);
@@ -54,6 +83,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 
 		foreach (var typeOfDay in departureBoard.TypeOfDays)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			var routeContexts = new Dictionary<string, RouteContext>(StringComparer.OrdinalIgnoreCase);
 			var routeNameToPublicRouteId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -63,6 +93,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 				.Select(sj => sj.Route.Name)
 				.Distinct(StringComparer.OrdinalIgnoreCase))
 			{
+				cancellationToken.ThrowIfCancellationRequested();
 				// bye bye school trips
 				if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
 				{
@@ -103,7 +134,6 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 						{
 							existingContext.PublicRoute = dbPublicRoute;
 							existingContext.DayType = dbDayType;
-							existingContext.HasNonHopper = true;
 						}
 					}
 					else
@@ -111,11 +141,14 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 						routeContexts[publicRouteKey] = new RouteContext
 						{
 							PublicRoute = dbPublicRoute,
-							DayType = dbDayType,
-							HasNonHopper = !isHopper
+							DayType = dbDayType
 						};
 					}
 
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+				{
+					throw;
 				}
 				catch (Exception ex)
 				{
@@ -174,6 +207,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 
 				foreach (var serviceJourney in routeContext.Journeys.OrderBy(GetSortableServiceJourneyValue))
 				{
+					cancellationToken.ThrowIfCancellationRequested();
 					var time = ServiceJourneyToTime(typeOfDay, serviceJourney, serviceJourney.Route.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase));
 					var duplicateTimeKey = GetDuplicateTimeKey(serviceJourney);
 
@@ -301,12 +335,12 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		};
 	}
 
-	private static Task<Core.Entities.DepartureBoard.Stop> StopToEntityStop(InitDepartureBoardStop stop, Mtd.Stopwatch.Core.Entities.Transit.Stop dbStop, ParentStop? dbParentStop)
+	private static Core.Entities.DepartureBoard.Stop StopToEntityStop(InitDepartureBoardStop stop, Mtd.Stopwatch.Core.Entities.Transit.Stop dbStop, ParentStop? dbParentStop)
 	{
 		var stopName = dbStop.Name ?? stop.Name;
 		var smsCode = dbStop.SmsCode ?? stop.SmsCode;
 
-		return Task.FromResult(new Core.Entities.DepartureBoard.Stop
+		return new Core.Entities.DepartureBoard.Stop
 		{
 			Id = stop.StopId,
 			Name = RemoveParentheses(stopName),
@@ -315,16 +349,8 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 			Latitude = dbStop.Latitude,
 			Longitude = dbStop.Longitude,
 			isIStop = dbParentStop?.IsIStop
-		});
+		};
 	}
-
-	private static Core.Entities.DepartureBoard.Route RouteToEntityRoute(InitDepartureBoardRoute route) => new()
-	{
-		HexColor = route.HexColor,
-		HexTextColor = route.HexTextColor,
-		Name = route.Name,
-		Times = []
-	};
 
 	private static Time ServiceJourneyToTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney, bool isHopper)
 	{
@@ -334,17 +360,10 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		return time;
 	}
 
-	private static Footnote[] TypeOfDayToFootnotes(InitDepartureBoardTypeOfDay typeOfDay) => typeOfDay
-		.Footnotes
-		?.Select(fn => fn.Symbol)
-		.Select(symbol => SymbolToEntityFootnote(typeOfDay.Footnotes, symbol))
-		.Where(fn => fn != null)
-		.ToArray() as Footnote[] ?? [];
-
-	private static Time TimeToEntityTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney)
+	internal static Time TimeToEntityTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney)
 	{
 		var timeText = serviceJourney.Time?.Text;
-		if (string.IsNullOrEmpty(timeText))
+		if (string.IsNullOrWhiteSpace(timeText))
 		{
 			return new Time();
 		}
@@ -372,13 +391,22 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 			};
 		}
 
-		var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
+		var trimmedTimeText = timeText.Trim().Trim('A', 'a', 'P', 'p', '-');
 		var timeParts = trimmedTimeText.Split(".");
-		var hours30 = int.Parse(timeParts[0]);
-		var minutes = int.Parse(timeParts[1]);
+		if (timeParts.Length != 2 ||
+			!int.TryParse(timeParts[0], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var hours30) ||
+			!int.TryParse(timeParts[1], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var minutes) ||
+			hours30 < 0 ||
+			minutes is < 0 or > 59)
+		{
+			throw new InvalidDataException($"Invalid INIT time value '{timeText}'.");
+		}
 
 		var hours24 = hours30 % 24;
-		var isAm = hours24 < 12;
+		var normalizedTimeText = timeText.Trim();
+		var hasAmSuffix = normalizedTimeText.EndsWith("A", StringComparison.OrdinalIgnoreCase);
+		var hasPmSuffix = normalizedTimeText.EndsWith("P", StringComparison.OrdinalIgnoreCase);
+		var isAm = hasAmSuffix || (!hasPmSuffix && hours24 < 12);
 		var isPm = !isAm;
 
 		var hours12 = hours24 switch
@@ -441,8 +469,8 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		var timeParts = trimmedTimeText.Split(".");
 
 		if (timeParts.Length != 2 ||
-			!int.TryParse(timeParts[0], out var hours30) ||
-			!int.TryParse(timeParts[1], out var minutes))
+			!int.TryParse(timeParts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var hours30) ||
+			!int.TryParse(timeParts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes))
 		{
 			return int.MaxValue;
 		}
@@ -551,7 +579,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		return string.Join(", ", merged);
 	}
 
-	private static TimeEntry[] CompressTimes(IReadOnlyList<Time> times)
+	internal static TimeEntry[] CompressTimes(IReadOnlyList<Time> times)
 	{
 		if (times.Count < 3)
 		{
@@ -598,18 +626,17 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 			return null;
 		}
 
-		var referenceTime = times[startIndex];
 		var candidates = new List<RepeatingMinute[]>();
 
 		for (var patternLength = 1; patternLength <= 20 && startIndex + patternLength * 3 <= times.Count; patternLength++)
 		{
-			var firstPattern = ExtractMinutePattern(times, startIndex, patternLength, referenceTime);
+			var firstPattern = ExtractMinutePattern(times, startIndex, patternLength);
 			if (firstPattern == null)
 			{
 				continue;
 			}
 
-			var repetitions = CountPatternRepetitions(times, startIndex, firstPattern, referenceTime);
+			var repetitions = CountPatternRepetitions(times, startIndex, firstPattern);
 
 			if (repetitions >= 3)
 			{
@@ -623,7 +650,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		}
 
 		var longestPattern = candidates.OrderByDescending(p => p.Length).First();
-		var count = CountPatternRepetitions(times, startIndex, longestPattern, referenceTime);
+		var count = CountPatternRepetitions(times, startIndex, longestPattern);
 
 		return new PatternMatch
 		{
@@ -632,7 +659,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		};
 	}
 
-	private static RepeatingMinute[]? ExtractMinutePattern(IReadOnlyList<Time> times, int startIndex, int length, Time referenceTime)
+	private static RepeatingMinute[]? ExtractMinutePattern(IReadOnlyList<Time> times, int startIndex, int length)
 	{
 		if (startIndex + length > times.Count)
 		{
@@ -640,18 +667,13 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		}
 
 		var pattern = new List<RepeatingMinute>();
-		var currentHour = times[startIndex].Hours;
+		var currentHour = times[startIndex];
 
 		for (var i = 0; i < length; i++)
 		{
 			var time = times[startIndex + i];
 
-			if (!IsCompatibleForPattern(referenceTime, time))
-			{
-				return null;
-			}
-
-			if (time.Hours != currentHour)
+			if (!IsCompressibleTime(time) || !IsSameHour(currentHour, time))
 			{
 				return null;
 			}
@@ -668,22 +690,29 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		return pattern.ToArray();
 	}
 
-	private static int CountPatternRepetitions(IReadOnlyList<Time> times, int startIndex, RepeatingMinute[] pattern, Time referenceTime)
+	private static int CountPatternRepetitions(IReadOnlyList<Time> times, int startIndex, RepeatingMinute[] pattern)
 	{
 		var count = 0;
 		var index = startIndex;
+		Time? previousGroupStart = null;
 
 		while (index + pattern.Length <= times.Count)
 		{
-			var currentHour = times[index].Hours;
+			var groupStart = times[index];
+			if (!IsCompressibleTime(groupStart) ||
+				(previousGroupStart != null && !AreExactlyOneHourApart(previousGroupStart, groupStart)))
+			{
+				break;
+			}
+
 			var matches = true;
 
 			for (var i = 0; i < pattern.Length; i++)
 			{
 				var time = times[index + i];
 
-				if (!IsCompatibleForPattern(referenceTime, time) ||
-					time.Hours != currentHour ||
+				if (!IsCompressibleTime(time) ||
+					!IsSameHour(groupStart, time) ||
 					time.Minutes != pattern[i].Minute ||
 					time.IsHopper != pattern[i].IsHopper ||
 				  time.UiOnly != pattern[i].UiOnly ||
@@ -700,6 +729,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 			}
 
 			count++;
+			previousGroupStart = groupStart;
 			index += pattern.Length;
 		}
 
@@ -725,9 +755,6 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		return (60 - pattern[^1].Minute + pattern[0].Minute) == firstInterval ? firstInterval : null;
 	}
 
-	private static bool IsCompatibleForPattern(Time reference, Time candidate) =>
-		IsCompressibleTime(candidate);
-
 	private sealed class PatternMatch
 	{
 		public required RepeatingMinute[] Pattern { get; init; }
@@ -737,6 +764,22 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 	private static bool IsCompressibleTime(Time time) =>
 		!string.IsNullOrWhiteSpace(time.Text)
 		&& !time.IsDashed;
+
+	private static bool IsSameHour(Time left, Time right) =>
+		left.Hours == right.Hours &&
+		left.IsAm == right.IsAm &&
+		left.IsPm == right.IsPm;
+
+	private static bool AreExactlyOneHourApart(Time previous, Time next)
+	{
+		var elapsedMinutes = GetSortableTimeValue(next) - GetSortableTimeValue(previous);
+		if (elapsedMinutes <= 0)
+		{
+			elapsedMinutes += 24 * 60;
+		}
+
+		return elapsedMinutes == 60;
+	}
 
 	private static bool FootnotesEqual(Footnote[]? left, Footnote[]? right)
 	{
@@ -802,7 +845,6 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 	{
 		public required PublicRoute PublicRoute { get; set; }
 		public Mtd.Stopwatch.Core.Entities.Schedule.Daytype? DayType { get; set; }
-		public bool HasNonHopper { get; set; }
 		public List<InitDepartureBoardServiceJourney> Journeys { get; } = [];
 	}
 
@@ -836,9 +878,29 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		}
 	}
 
-	private static InitDepartureBoard Deserialize(Stream stream) =>
-		Serializer.Deserialize(stream) is not InitDepartureBoard timetable ?
-		throw new Exception("Failed to deserialize") :
-		timetable;
+	private static InitDepartureBoard Deserialize(Stream stream)
+	{
+		using var reader = XmlReader.Create(stream, new XmlReaderSettings
+		{
+			DtdProcessing = DtdProcessing.Prohibit,
+			XmlResolver = null,
+			MaxCharactersInDocument = 50L * 1024 * 1024
+		});
+
+		try
+		{
+			return Serializer.Deserialize(reader) is InitDepartureBoard timetable
+				? timetable
+				: throw new InvalidDataException("The INIT shelter-board XML did not contain a timetable.");
+		}
+		catch (InvalidOperationException ex)
+		{
+			throw new InvalidDataException("The INIT shelter-board XML is malformed.", ex);
+		}
+		catch (XmlException ex)
+		{
+			throw new InvalidDataException("The INIT shelter-board XML is malformed.", ex);
+		}
+	}
 
 }

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml;
 using System.Xml.Serialization;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Net.Http.Headers;
@@ -26,21 +27,36 @@ public class XmlInputFormatter<T> : TextInputFormatter where T : class
 	public async override Task<InputFormatterResult> ReadRequestBodyAsync(InputFormatterContext context, Encoding encoding)
 	{
 		var httpContext = context.HttpContext;
+		var cancellationToken = httpContext.RequestAborted;
 
 		try
 		{
-			// Have to do this silly stream manipulation because ASP.NET will not let us do
-			// syncronous stream reads, but the xml deserializer does not have an async method.
-			using var stream = httpContext.Request.Body;
-			using var streamReader = new StreamReader(stream);
-			var xmlString = await streamReader.ReadToEndAsync().ConfigureAwait(false);
+			using var streamReader = new StreamReader(
+				httpContext.Request.Body,
+				encoding,
+				detectEncodingFromByteOrderMarks: true,
+				bufferSize: 1024,
+				leaveOpen: true);
+			var xmlString = await streamReader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
 			using var stringReader = new StringReader(xmlString);
+			using var xmlReader = XmlReader.Create(stringReader, new XmlReaderSettings
+			{
+				Async = false,
+				DtdProcessing = DtdProcessing.Prohibit,
+				XmlResolver = null,
+				MaxCharactersInDocument = RequestLimits.MaximumRequestBodyBytes
+			});
 
-			var result = Serializer.Deserialize(stringReader) as T;
+			var result = Serializer.Deserialize(xmlReader) as T;
 			return await InputFormatterResult.SuccessAsync(result).ConfigureAwait(false);
 		}
-		catch
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
+			throw;
+		}
+		catch (Exception ex) when (ex is InvalidOperationException or XmlException)
+		{
+			context.ModelState.TryAddModelError(context.ModelName, "The XML request is malformed.");
 			return await InputFormatterResult.FailureAsync().ConfigureAwait(false);
 		}
 	}
