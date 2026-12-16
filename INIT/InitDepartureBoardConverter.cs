@@ -1,245 +1,246 @@
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using System.Xml.Serialization;
 using Microsoft.Extensions.Logging;
 using Mtd.Stopwatch.Core.Entities.Schedule;
 using Mtd.Stopwatch.Core.Entities.Transit;
 using Mtd.Stopwatch.Core.Repositories.Schedule;
 using Mtd.Stopwatch.Core.Repositories.Transit;
-using Mtd.Stopwatch.Infrastructure.EFCore.Repositories.Schedule;
-using Mtd.Stopwatch.Infrastructure.EFCore.Repositories.Transit;
 using WebScheduleGenerator.Core;
 using WebScheduleGenerator.Core.Entities.DepartureBoard;
 using WebScheduleGenerator.Init.Serialization.ShelterBoardSchedule;
 
-namespace WebScheduleGenerator.Init
+namespace WebScheduleGenerator.Init;
+
+public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>> shelterBoardRepository, IParentStopRepository<IReadOnlyCollection<ParentStop>> parentStopRepository, IRouteRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Route>> routeRepository, IDirectionRepository<IReadOnlyCollection<Direction>> directionRepository, IPublicRouteRepository<IReadOnlyCollection<PublicRoute>> publicRouteRepository, IDaytypeRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Daytype>> daytypeRepository, IStopRepository<Mtd.Stopwatch.Core.Entities.Transit.Stop, IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Stop>> stopRepository, ILogger<InitDepartureBoardConverter> logger) : IScheduleConverter<InitDepartureBoard, DepartureBoard>
 {
-	public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>> shelterBoardRepository, IParentStopRepository<IReadOnlyCollection<ParentStop>> parentStopRepository, IRouteRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Route>> routeRepository, IDirectionRepository<IReadOnlyCollection<Direction>> directionRepository, IPublicRouteRepository<IReadOnlyCollection<PublicRoute>> publicRouteRepository, IDaytypeRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Daytype>> daytypeRepository, IStopRepository<Mtd.Stopwatch.Core.Entities.Transit.Stop, IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Stop>> stopRepository, ILogger<InitDepartureBoardConverter> logger) : IScheduleConverter<InitDepartureBoard, DepartureBoard>
+	private readonly IRouteRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Route>> _routeRepository = routeRepository ?? throw new ArgumentNullException(nameof(routeRepository));
+	private readonly IPublicRouteRepository<IReadOnlyCollection<PublicRoute>> _publicRouteRepository = publicRouteRepository ?? throw new ArgumentNullException(nameof(publicRouteRepository));
+	private readonly IDaytypeRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Daytype>> _dayTypeRepository = daytypeRepository ?? throw new ArgumentNullException(nameof(daytypeRepository));
+	private readonly IStopRepository<Mtd.Stopwatch.Core.Entities.Transit.Stop, IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Stop>> _stopRepository = stopRepository ?? throw new ArgumentNullException(nameof(stopRepository));
+	private readonly IDirectionRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Direction>> _directionRepository = directionRepository ?? throw new ArgumentNullException(nameof(directionRepository));
+	private readonly IParentStopRepository<IReadOnlyCollection<ParentStop>> _parentStopRepository = parentStopRepository ?? throw new ArgumentNullException(nameof(parentStopRepository));
+	private readonly IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>> _shelterBoardRepository = shelterBoardRepository ?? throw new ArgumentNullException(nameof(shelterBoardRepository));
+
+	private readonly ILogger<InitDepartureBoardConverter> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+	private static readonly XmlSerializer Serializer = new(typeof(InitDepartureBoard));
+
+	private static readonly Regex ParenthesesRegex = new(@"\(([^)]*)\)");
+
+	public Task<DepartureBoard> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken)
 	{
-		private readonly IRouteRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Route>> _routeRepository = routeRepository ?? throw new ArgumentNullException(nameof(routeRepository));
-		private readonly IPublicRouteRepository<IReadOnlyCollection<PublicRoute>> _publicRouteRepository = publicRouteRepository ?? throw new ArgumentNullException(nameof(publicRouteRepository));
-		private readonly IDaytypeRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Daytype>> _dayTypeRepository = daytypeRepository ?? throw new ArgumentNullException(nameof(daytypeRepository));
-		private readonly IStopRepository<Mtd.Stopwatch.Core.Entities.Transit.Stop, IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Transit.Stop>> _stopRepository = stopRepository ?? throw new ArgumentNullException(nameof(stopRepository));
-		private readonly IDirectionRepository<IReadOnlyCollection<Mtd.Stopwatch.Core.Entities.Schedule.Direction>> _directionRepository = directionRepository ?? throw new ArgumentNullException(nameof(directionRepository));
-		private readonly IParentStopRepository<IReadOnlyCollection<ParentStop>> _parentStopRepository = parentStopRepository ?? throw new ArgumentNullException(nameof(parentStopRepository));
-		private readonly IShelterBoardRepository<IReadOnlyCollection<ShelterBoard>> _shelterBoardRepository = shelterBoardRepository ?? throw new ArgumentNullException(nameof(shelterBoardRepository));
+		var timetable = Deserialize(schedule);
+		return ConvertScheduleAsync(timetable, cancellationToken);
+	}
 
-		private readonly ILogger<InitDepartureBoardConverter> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+	public async Task<DepartureBoard> ConvertScheduleAsync(InitDepartureBoard schedule, CancellationToken cancellationToken)
+	{
+		return await DepartureBoardToTimetablesAsync(schedule.DepartureBoard, cancellationToken);
+	}
 
-		private static readonly XmlSerializer Serializer = new(typeof(InitDepartureBoard));
+	private async Task<DepartureBoard> DepartureBoardToTimetablesAsync(InitDepartureBoardInfo departureBoard, CancellationToken cancellationToken)
+	{
 
-		private static readonly Regex ParenthesesRegex = new(@"\(([^)]*)\)");
+		var dbParentStopId = departureBoard.Stop.StopId.Contains(":") ? departureBoard.Stop.StopId.Substring(0, departureBoard.Stop.StopId.IndexOf(":")) : departureBoard.Stop.StopId;
 
-		public Task<DepartureBoard> ConvertScheduleAsync(Stream schedule, CancellationToken cancellationToken)
+		var dbStop = await _stopRepository.GetByIdentityAsync(departureBoard.Stop.StopId, cancellationToken);
+		var dbParentStop = await _parentStopRepository.GetByIdentityOrDefaultAsync(dbParentStopId, cancellationToken);
+
+		var stop = await StopToEntityStop(departureBoard.Stop, dbStop, dbParentStop);
+		var dayTypeGroups = new Dictionary<string, Dictionary<string, DayTimePartGroup>>(StringComparer.OrdinalIgnoreCase);
+		var dayTypesById = new Dictionary<string, Mtd.Stopwatch.Core.Entities.Schedule.Daytype>(StringComparer.OrdinalIgnoreCase);
+		var mergedFootnotes = new Dictionary<string, Footnote>(StringComparer.OrdinalIgnoreCase);
+
+
+		foreach (var typeOfDay in departureBoard.TypeOfDays)
 		{
-			var timetable = Deserialize(schedule);
-			return ConvertScheduleAsync(timetable, cancellationToken);
-		}
+			var routeContexts = new Dictionary<string, RouteContext>(StringComparer.OrdinalIgnoreCase);
+			var routeNameToPublicRouteId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-		public async Task<DepartureBoard> ConvertScheduleAsync(InitDepartureBoard schedule, CancellationToken cancellationToken)
-		{
-			return await DepartureBoardToTimetablesAsync(schedule.DepartureBoard, cancellationToken);
-		}
+			// populate route context dict
 
-		private  async Task<DepartureBoard> DepartureBoardToTimetablesAsync(InitDepartureBoardInfo departureBoard, CancellationToken cancellationToken)
-		{
-
-			var dbParentStopId = departureBoard.Stop.StopId.Contains(":") ? departureBoard.Stop.StopId.Substring(0, departureBoard.Stop.StopId.IndexOf(":")) : departureBoard.Stop.StopId;
-
-			var dbStop = await _stopRepository.GetByIdentityAsync(departureBoard.Stop.StopId, cancellationToken);
-			var dbParentStop = await _parentStopRepository.GetByIdentityOrDefaultAsync(dbParentStopId, cancellationToken);
-
-			var stop = await StopToEntityStop(departureBoard.Stop, dbStop, dbParentStop, cancellationToken);
-			var dayTypeGroups = new Dictionary<string, Dictionary<string, DayTimePartGroup>>(StringComparer.OrdinalIgnoreCase);
-			var dayTypesById = new Dictionary<string, Mtd.Stopwatch.Core.Entities.Schedule.Daytype>(StringComparer.OrdinalIgnoreCase);
-			var mergedFootnotes = new Dictionary<string, Footnote>(StringComparer.OrdinalIgnoreCase);
-
-
-			foreach (var typeOfDay in departureBoard.TypeOfDays)
+			foreach (var routeName in typeOfDay.ServiceJourneys
+				.Select(sj => sj.Route.Name)
+				.Distinct(StringComparer.OrdinalIgnoreCase))
 			{
-				var routeContexts = new Dictionary<string, RouteContext>(StringComparer.OrdinalIgnoreCase);
-				var routeNameToPublicRouteId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-				// populate route context dict
-
-				foreach (var routeName in typeOfDay.ServiceJourneys
-					.Select(sj => sj.Route.Name)
-					.Distinct(StringComparer.OrdinalIgnoreCase))
+				// bye bye school trips
+				if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
 				{
-					// bye bye school trips
-					if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
-					{
-						continue;
-					}
-
-					try
-					{
-						var dbRoute = await _routeRepository.GetByIdentityAsync(routeName, cancellationToken);
-						var dbPublicRoute = await _publicRouteRepository.GetByIdentityWithRouteGroupAsync(dbRoute.PublicRouteId, cancellationToken);
-
-						var dbPublicRouteGroupDirection = await _directionRepository.GetByIdentityOrDefaultAsync(dbPublicRoute.PublicRouteGroup.DirectionId, cancellationToken);
-						dbPublicRoute.PublicRouteGroup.Direction = dbPublicRouteGroupDirection;
-
-						var dayTypeKey = dbPublicRoute.DaytypeId?.ToString();
-						Mtd.Stopwatch.Core.Entities.Schedule.Daytype? dbDayType = null;
-						if (!string.IsNullOrWhiteSpace(dayTypeKey) && !dayTypesById.ContainsKey(dayTypeKey))
-						{
-							dbDayType = await _dayTypeRepository.GetByIdentityAsync(dbPublicRoute.DaytypeId, cancellationToken);
-							dayTypesById[dayTypeKey] = dbDayType;
-						}
-						else if (!string.IsNullOrWhiteSpace(dayTypeKey))
-						{
-							_ = dayTypesById.TryGetValue(dayTypeKey, out dbDayType);
-						}
-
-						var publicRouteKey = $"{dbRoute.PublicRouteId}|{dbPublicRoute.DaytypeId}";
-						var isHopper = routeName.Contains("HOPPER", StringComparison.OrdinalIgnoreCase);
-						routeNameToPublicRouteId[routeName] = publicRouteKey;
-
-						if (routeContexts.TryGetValue(publicRouteKey, out var existingContext))
-						{
-							if (!isHopper)
-							{
-								existingContext.PublicRoute = dbPublicRoute;
-								existingContext.DayType = dbDayType;
-								existingContext.HasNonHopper = true;
-							}
-						}
-						else
-						{
-							routeContexts[publicRouteKey] = new RouteContext
-							{
-								PublicRoute = dbPublicRoute,
-								DayType = dbDayType,
-								HasNonHopper = !isHopper
-							};
-						}
-
-					}
-					catch (Exception ex)
-					{
-						_logger.LogWarning(ex, "Route not found for service journey: {routeName}", routeName);
-					}
+					continue;
 				}
 
-				// populate route contexts with journeys
-				foreach (var serviceJourney in typeOfDay.ServiceJourneys)
+				try
 				{
-					var routeName = serviceJourney.Route.Name;
+					var dbRoute = await _routeRepository.GetByIdentityAsync(routeName, cancellationToken);
+					var publicRouteId = dbRoute.PublicRouteId
+						?? throw new InvalidOperationException($"Route '{routeName}' has no public route ID.");
+					var dbPublicRoute = await _publicRouteRepository.GetByIdentityWithRouteGroupAsync(publicRouteId, cancellationToken);
 
-					if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
+					var dbPublicRouteGroupDirection = await _directionRepository.GetByIdentityOrDefaultAsync(dbPublicRoute.PublicRouteGroup.DirectionId, cancellationToken)
+						?? throw new InvalidOperationException($"Public route '{publicRouteId}' has no direction.");
+					dbPublicRoute.PublicRouteGroup.Direction = dbPublicRouteGroupDirection;
+
+					var dayTypeId = dbPublicRoute.DaytypeId;
+					var dayTypeKey = dayTypeId?.ToString();
+					Mtd.Stopwatch.Core.Entities.Schedule.Daytype? dbDayType = null;
+					if (dayTypeId is not null && !string.IsNullOrWhiteSpace(dayTypeKey) && !dayTypesById.ContainsKey(dayTypeKey))
 					{
-						continue;
+						dbDayType = await _dayTypeRepository.GetByIdentityAsync(dayTypeId, cancellationToken);
+						dayTypesById[dayTypeKey] = dbDayType;
+					}
+					else if (!string.IsNullOrWhiteSpace(dayTypeKey))
+					{
+						_ = dayTypesById.TryGetValue(dayTypeKey, out dbDayType);
 					}
 
-					if (!routeNameToPublicRouteId.TryGetValue(routeName, out var publicRouteKey))
+					var publicRouteKey = $"{dbRoute.PublicRouteId}|{dbPublicRoute.DaytypeId}";
+					var isHopper = routeName.Contains("HOPPER", StringComparison.OrdinalIgnoreCase);
+					routeNameToPublicRouteId[routeName] = publicRouteKey;
+
+					if (routeContexts.TryGetValue(publicRouteKey, out var existingContext))
 					{
-						_logger.LogWarning("Skipping service journey with unknown route: {routeName}", routeName);
-						continue;
+						if (!isHopper)
+						{
+							existingContext.PublicRoute = dbPublicRoute;
+							existingContext.DayType = dbDayType;
+							existingContext.HasNonHopper = true;
+						}
+					}
+					else
+					{
+						routeContexts[publicRouteKey] = new RouteContext
+						{
+							PublicRoute = dbPublicRoute,
+							DayType = dbDayType,
+							HasNonHopper = !isHopper
+						};
 					}
 
-					if (!routeContexts.TryGetValue(publicRouteKey, out var routeContext))
-					{
-						_logger.LogWarning("Skipping service journey with unknown public route ID: {publicRouteId} (route: {routeName})", publicRouteKey, routeName);
-						continue;
-					}
+				}
+				catch (Exception ex)
+				{
+					_logger.LogWarning(ex, "Route not found for service journey: {routeName}", routeName);
+				}
+			}
 
-					routeContext.Journeys.Add(serviceJourney);
+			// populate route contexts with journeys
+			foreach (var serviceJourney in typeOfDay.ServiceJourneys)
+			{
+				var routeName = serviceJourney.Route.Name;
+
+				if (routeName.Contains("ALT", StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
 				}
 
-
-
-				foreach (var routeContext in routeContexts.Values)
+				if (!routeNameToPublicRouteId.TryGetValue(routeName, out var publicRouteKey))
 				{
-					if (routeContext.Journeys.Count == 0)
+					_logger.LogWarning("Skipping service journey with unknown route: {routeName}", routeName);
+					continue;
+				}
+
+				if (!routeContexts.TryGetValue(publicRouteKey, out var routeContext))
+				{
+					_logger.LogWarning("Skipping service journey with unknown public route ID: {publicRouteId} (route: {routeName})", publicRouteKey, routeName);
+					continue;
+				}
+
+				routeContext.Journeys.Add(serviceJourney);
+			}
+
+
+
+			foreach (var routeContext in routeContexts.Values)
+			{
+				if (routeContext.Journeys.Count == 0)
+				{
+					continue;
+				}
+
+				var route = routeContext.Journeys
+					.Select(journey => journey.Route)
+					.FirstOrDefault(journeyRoute => !journeyRoute.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase))
+					?? routeContext.Journeys[0].Route;
+				var publicRoute = routeContext.PublicRoute;
+				var dbDayType = routeContext.DayType;
+				if (dbDayType == null)
+				{
+					_logger.LogWarning("Skipping route with unknown day type: {routeName}", route.Name);
+					continue;
+				}
+
+				var deduplicatedTimes = new List<AggregatedTime>();
+				var duplicateTimeIndexByKey = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+				foreach (var serviceJourney in routeContext.Journeys.OrderBy(GetSortableServiceJourneyValue))
+				{
+					var time = ServiceJourneyToTime(typeOfDay, serviceJourney, serviceJourney.Route.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase));
+					var duplicateTimeKey = GetDuplicateTimeKey(serviceJourney);
+
+					if (duplicateTimeIndexByKey.TryGetValue(duplicateTimeKey, out var existingIndex))
 					{
+						var existing = deduplicatedTimes[existingIndex];
+						existing.Time.Footnotes = MergeFootnotes(existing.Time.Footnotes, time.Footnotes);
+						existing.ServiceJourneyIds = MergeServiceJourneyIds(existing.ServiceJourneyIds, serviceJourney.ServiceJourneyId);
+						existing.Time.UiOnly = IsUiOnlyServiceJourneyIdList(existing.ServiceJourneyIds);
 						continue;
 					}
 
-					var route = routeContext.Journeys
-						.Select(journey => journey.Route)
-						.FirstOrDefault(journeyRoute => !journeyRoute.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase))
-						?? routeContext.Journeys[0].Route;
-					var publicRoute = routeContext.PublicRoute;
-					var dbDayType = routeContext.DayType;
-					if (dbDayType == null)
+					duplicateTimeIndexByKey[duplicateTimeKey] = deduplicatedTimes.Count;
+					deduplicatedTimes.Add(new AggregatedTime
 					{
-						_logger.LogWarning("Skipping route with unknown day type: {routeName}", route.Name);
-						continue;
-					}
+						Time = time,
+						ServiceJourneyIds = NormalizeServiceJourneyIds(serviceJourney.ServiceJourneyId)
+					});
+				}
 
-                    var deduplicatedTimes = new List<AggregatedTime>();
-					var duplicateTimeIndexByKey = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+				var times = deduplicatedTimes.Select(entry => entry.Time).ToArray();
 
-					foreach (var serviceJourney in routeContext.Journeys.OrderBy(GetSortableServiceJourneyValue))
-					{
-						var time = ServiceJourneyToTime(typeOfDay, serviceJourney, serviceJourney.Route.Name.Contains("HOPPER", StringComparison.OrdinalIgnoreCase));
-						var duplicateTimeKey = GetDuplicateTimeKey(serviceJourney);
+				var compressedTimes = CompressTimes(times);
 
-                       if (duplicateTimeIndexByKey.TryGetValue(duplicateTimeKey, out var existingIndex))
-						{
-                            var existing = deduplicatedTimes[existingIndex];
-							existing.Time.Footnotes = MergeFootnotes(existing.Time.Footnotes, time.Footnotes);
-							existing.ServiceJourneyIds = MergeServiceJourneyIds(existing.ServiceJourneyIds, serviceJourney.ServiceJourneyId);
-							existing.Time.UiOnly = IsUiOnlyServiceJourneyIdList(existing.ServiceJourneyIds);
-							continue;
-						}
+				var directionNumber = GetDirectionNumber(route.Direction);
 
-						duplicateTimeIndexByKey[duplicateTimeKey] = deduplicatedTimes.Count;
-                        deduplicatedTimes.Add(new AggregatedTime
-						{
-							Time = time,
-							ServiceJourneyIds = NormalizeServiceJourneyIds(serviceJourney.ServiceJourneyId)
-						});
-					}
+				var publicRouteDirection = publicRoute.PublicRouteGroup.Direction;
+				var directionLong = directionNumber switch
+				{
+					0 => publicRouteDirection?.ZeroName,
+					1 => publicRouteDirection?.OneName,
+					_ => null
+				};
+				var directionShort = directionNumber switch
+				{
+					0 => publicRouteDirection?.ZeroShortName,
+					1 => publicRouteDirection?.OneShortName,
+					_ => null
+				};
+				var routeEntry = new WebScheduleGenerator.Core.Entities.DepartureBoard.Route
+				{
+					Name = publicRoute.PublicRouteGroup.RouteName,
+					Number = publicRoute.RouteNumber,
+					DirectionLong = directionLong,
+					DirectionShort = directionShort,
+					HexColor = publicRoute.PublicRouteGroup.HexColor,
+					HexTextColor = publicRoute.PublicRouteGroup.HexTextColor,
+					Times = compressedTimes
+				};
 
-                    var times = deduplicatedTimes.Select(entry => entry.Time).ToArray();
-
-					var compressedTimes = CompressTimes(times);
-
-					var directionNumber = GetDirectionNumber(route.Direction);
-					
-					var publicRouteDirection = publicRoute.PublicRouteGroup.Direction;
-					var directionLong = directionNumber switch
-					{
-						0 => publicRouteDirection?.ZeroName,
-						1 => publicRouteDirection?.OneName,
-						_ => null
-					};
-					var directionShort = directionNumber switch
-					{
-						0 => publicRouteDirection?.ZeroShortName,
-						1 => publicRouteDirection?.OneShortName,
-						_ => null
-					};
-					var routeEntry = new WebScheduleGenerator.Core.Entities.DepartureBoard.Route
-					{
-						Name = publicRoute.PublicRouteGroup.RouteName,
-						Number = publicRoute.RouteNumber,
-						DirectionLong = directionLong,
-						DirectionShort = directionShort,
-						HexColor = publicRoute.PublicRouteGroup.HexColor,
-						HexTextColor = publicRoute.PublicRouteGroup.HexTextColor,
-                       Times = compressedTimes
-					};
-
-					var dayTypeName = dbDayType.Daypart?.ToString() ?? string.Empty;
-						var dayTimePartName = (dbDayType.Timepart?.ToString() ?? string.Empty)
-							.Replace("Night", "Evening", StringComparison.OrdinalIgnoreCase);
-						if (string.IsNullOrWhiteSpace(dayTypeName) || string.IsNullOrWhiteSpace(dayTimePartName))
-					{
-						_logger.LogWarning("Skipping route with incomplete day type information: {routeName}", route.Name);
-						continue;
-					}
+				var dayTypeName = dbDayType.Daypart?.ToString() ?? string.Empty;
+				var dayTimePartName = (dbDayType.Timepart?.ToString() ?? string.Empty)
+					.Replace("Night", "Evening", StringComparison.OrdinalIgnoreCase);
+				if (string.IsNullOrWhiteSpace(dayTypeName) || string.IsNullOrWhiteSpace(dayTimePartName))
+				{
+					_logger.LogWarning("Skipping route with incomplete day type information: {routeName}", route.Name);
+					continue;
+				}
 
 				if (!dayTypeGroups.TryGetValue(dayTypeName, out var dayTimeParts))
-					{
+				{
 					dayTimeParts = new Dictionary<string, DayTimePartGroup>(StringComparer.OrdinalIgnoreCase);
-						dayTypeGroups[dayTypeName] = dayTimeParts;
-					}
+					dayTypeGroups[dayTypeName] = dayTimeParts;
+				}
 
 				if (!dayTimeParts.TryGetValue(dayTimePartName, out var routes))
-					{
+				{
 					routes = new DayTimePartGroup
 					{
 						Id = dbDayType.Id.ToString(),
@@ -247,594 +248,597 @@ namespace WebScheduleGenerator.Init
 						Routes = []
 					};
 					dayTimeParts[dayTimePartName] = routes;
-					}
-
-				routes.Routes.Add((routeEntry, publicRoute.PublicRouteGroup.SortNumber));
 				}
 
-				
-
-
-				MergeFootnotes(mergedFootnotes, typeOfDay.Footnotes);
+				routes.Routes.Add((routeEntry, publicRoute.PublicRouteGroup.SortNumber));
 			}
 
-			var dayTypes = dayTypeGroups
-				.Select(dayTypeGroup => new DayType
-				{
-					DayTypeName = dayTypeGroup.Key,
-					DayTimeParts = dayTypeGroup.Value
-						.OrderBy(dayTimePartGroup => dayTimePartGroup.Value.SortOrder ?? int.MaxValue)
-						.ThenBy(dayTimePartGroup => dayTimePartGroup.Key, StringComparer.OrdinalIgnoreCase)
-						.Select(dayTimePartGroup => new DayTimePart
-						{
-							Id = dayTimePartGroup.Value.Id,
-							DayTimePartName = dayTimePartGroup.Key,
-							Routes = dayTimePartGroup.Value.Routes
-								.OrderBy(route => route.SortNumber ?? int.MaxValue)
-								.Select(route => route.Route)
-								.ToArray()
-						}).ToArray()
-				})
-				.ToArray();
-
-			var shelterBoards = await _shelterBoardRepository.GetAllAsync(cancellationToken);
-
-			shelterBoards = shelterBoards
-				.Where(sb => sb.StopId == stop.Id)
-				.Select(sb =>
-				{
-					sb.Stop = null;
-					return sb;
-				})
-				.ToArray();
 
 
 
-			return new DepartureBoard
-			{
-				Stop = stop,
-				DayTypes = dayTypes,
-				Footnotes = mergedFootnotes.Values.ToArray(),
-				Validity = departureBoard.Validity,
-				ShelterBoards = shelterBoards
-			};
+			MergeFootnotes(mergedFootnotes, typeOfDay.Footnotes);
 		}
 
-		private static async Task<Core.Entities.DepartureBoard.Stop> StopToEntityStop(InitDepartureBoardStop stop, Mtd.Stopwatch.Core.Entities.Transit.Stop dbStop, ParentStop dbParentStop, CancellationToken cancellationToken) => new()
-		{
+		var dayTypes = dayTypeGroups
+			.Select(dayTypeGroup => new DayType
+			{
+				DayTypeName = dayTypeGroup.Key,
+				DayTimeParts = dayTypeGroup.Value
+					.OrderBy(dayTimePartGroup => dayTimePartGroup.Value.SortOrder ?? int.MaxValue)
+					.ThenBy(dayTimePartGroup => dayTimePartGroup.Key, StringComparer.OrdinalIgnoreCase)
+					.Select(dayTimePartGroup => new DayTimePart
+					{
+						Id = dayTimePartGroup.Value.Id,
+						DayTimePartName = dayTimePartGroup.Key,
+						Routes = dayTimePartGroup.Value.Routes
+							.OrderBy(route => route.SortNumber ?? int.MaxValue)
+							.Select(route => route.Route)
+							.ToArray()
+					}).ToArray()
+			})
+			.ToArray();
 
-			
+		var shelterBoards = await _shelterBoardRepository.GetAllAsync(cancellationToken);
+
+		shelterBoards = shelterBoards
+			.Where(sb => sb.StopId == stop.Id)
+			.Select(sb =>
+			{
+				sb.Stop = null;
+				return sb;
+			})
+			.ToArray();
+
+
+
+		return new DepartureBoard
+		{
+			Stop = stop,
+			DayTypes = dayTypes,
+			Footnotes = mergedFootnotes.Values.ToArray(),
+			Validity = departureBoard.Validity,
+			ShelterBoards = shelterBoards
+		};
+	}
+
+	private static Task<Core.Entities.DepartureBoard.Stop> StopToEntityStop(InitDepartureBoardStop stop, Mtd.Stopwatch.Core.Entities.Transit.Stop dbStop, ParentStop? dbParentStop)
+	{
+		var stopName = dbStop.Name ?? stop.Name;
+		var smsCode = dbStop.SmsCode ?? stop.SmsCode;
+
+		return Task.FromResult(new Core.Entities.DepartureBoard.Stop
+		{
 			Id = stop.StopId,
-			Name = RemoveParentheses(dbStop.Name),
-			Parentheses = GetParentheses(dbStop.Name),
-			SmsCode = dbStop.SmsCode,
+			Name = RemoveParentheses(stopName),
+			Parentheses = GetParentheses(stopName),
+			SmsCode = smsCode,
 			Latitude = dbStop.Latitude,
 			Longitude = dbStop.Longitude,
 			isIStop = dbParentStop?.IsIStop
-		};
+		});
+	}
 
-		private static Core.Entities.DepartureBoard.Route RouteToEntityRoute(InitDepartureBoardRoute route) => new()
-		{
-			HexColor = route.HexColor,
-			HexTextColor = route.HexTextColor,
-			Name = route.Name,
-			Times = []
-		};
+	private static Core.Entities.DepartureBoard.Route RouteToEntityRoute(InitDepartureBoardRoute route) => new()
+	{
+		HexColor = route.HexColor,
+		HexTextColor = route.HexTextColor,
+		Name = route.Name,
+		Times = []
+	};
 
-		private static Time ServiceJourneyToTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney, bool isHopper)
+	private static Time ServiceJourneyToTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney, bool isHopper)
+	{
+		var time = TimeToEntityTime(typeOfDay, serviceJourney);
+		time.IsHopper = isHopper;
+		time.UiOnly = IsUiOnlyServiceJourney(serviceJourney);
+		return time;
+	}
+
+	private static Footnote[] TypeOfDayToFootnotes(InitDepartureBoardTypeOfDay typeOfDay) => typeOfDay
+		.Footnotes
+		?.Select(fn => fn.Symbol)
+		.Select(symbol => SymbolToEntityFootnote(typeOfDay.Footnotes, symbol))
+		.Where(fn => fn != null)
+		.ToArray() as Footnote[] ?? [];
+
+	private static Time TimeToEntityTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney)
+	{
+		var timeText = serviceJourney.Time?.Text;
+		if (string.IsNullOrEmpty(timeText))
 		{
-			var time = TimeToEntityTime(typeOfDay, serviceJourney);
-			time.IsHopper = isHopper;
-            time.UiOnly = IsUiOnlyServiceJourney(serviceJourney);
-			return time;
+			return new Time();
 		}
 
-		private static Footnote[] TypeOfDayToFootnotes(InitDepartureBoardTypeOfDay typeOfDay) => typeOfDay
-			.Footnotes
-			?.Select(fn => fn.Symbol)
+		var footnotes = (serviceJourney.Footnotes?.Letters ?? Enumerable.Empty<string>())
 			.Select(symbol => SymbolToEntityFootnote(typeOfDay.Footnotes, symbol))
 			.Where(fn => fn != null)
-			.ToArray() as Footnote[] ?? [];
+			.ToArray() as Footnote[];
 
-		private static Time TimeToEntityTime(InitDepartureBoardTypeOfDay typeOfDay, InitDepartureBoardServiceJourney serviceJourney)
+		var isDashed = timeText
+			.ToCharArray()
+			.All(c => c == '-');
+
+		if (isDashed)
 		{
-			var timeText = serviceJourney.Time?.Text;
-			if (string.IsNullOrEmpty(timeText))
-			{
-				return new Time();
-			}
-
-			var footnotes = (serviceJourney.Footnotes?.Letters ?? Enumerable.Empty<string>())
-				.Select(symbol => SymbolToEntityFootnote(typeOfDay.Footnotes, symbol))
-				.Where(fn => fn != null)
-				.ToArray() as Footnote[];
-
-			var isDashed = timeText
-				.ToCharArray()
-				.All(c => c == '-');
-
-			if (isDashed)
-			{
-				return new Time
-				{
-					Text = timeText,
-					Footnotes = footnotes,
-					IsAm = false,
-					IsPm = false,
-					IsDashed = true,
-					Hours = 0,
-					Minutes = 0,
-				};
-			}
-
-			var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
-			var timeParts = trimmedTimeText.Split(".");
-			var hours30 = int.Parse(timeParts[0]);
-			var minutes = int.Parse(timeParts[1]);
-
-			var hours24 = hours30 % 24;
-			var isAm = hours24 < 12;
-			var isPm = !isAm;
-
-			var hours12 = hours24 switch
-			{
-				0 => 12,
-				> 12 => hours24 - 12,
-				_ => hours24
-			};
-
-			var formattedText = $"{hours12}:{minutes:D2}";
-
 			return new Time
 			{
-				Text = formattedText,
+				Text = timeText,
 				Footnotes = footnotes,
-				IsAm = isAm,
-				IsPm = isPm,
-				IsDashed = false,
-				Hours = hours12,
-				Minutes = minutes,
+				IsAm = false,
+				IsPm = false,
+				IsDashed = true,
+				Hours = 0,
+				Minutes = 0,
 			};
 		}
 
-		private static int GetSortableTimeValue(Time time)
+		var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
+		var timeParts = trimmedTimeText.Split(".");
+		var hours30 = int.Parse(timeParts[0]);
+		var minutes = int.Parse(timeParts[1]);
+
+		var hours24 = hours30 % 24;
+		var isAm = hours24 < 12;
+		var isPm = !isAm;
+
+		var hours12 = hours24 switch
 		{
-			if (time.IsDashed)
-			{
-				return int.MaxValue;
-			}
-
-			var hours24 = time.Hours switch
-			{
-				12 when time.IsAm => 0,
-				12 when time.IsPm => 12,
-				_ when time.IsPm => time.Hours + 12,
-				_ => time.Hours
-			};
-
-			return hours24 * 60 + time.Minutes;
-		}
-
-		private static int GetSortableServiceJourneyValue(InitDepartureBoardServiceJourney serviceJourney)
-		{
-			var timeText = serviceJourney.Time?.Text;
-			if (string.IsNullOrWhiteSpace(timeText))
-			{
-				return int.MaxValue;
-			}
-
-			var isDashed = timeText
-				.ToCharArray()
-				.All(c => c == '-');
-
-			if (isDashed)
-			{
-				return int.MaxValue;
-			}
-
-			var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
-			var timeParts = trimmedTimeText.Split(".");
-
-			if (timeParts.Length != 2 ||
-				!int.TryParse(timeParts[0], out var hours30) ||
-				!int.TryParse(timeParts[1], out var minutes))
-			{
-				return int.MaxValue;
-			}
-
-			return (hours30 * 60) + minutes;
-		}
-
-		private static string GetDuplicateTimeKey(InitDepartureBoardServiceJourney serviceJourney)
-		{
-			var routeName = serviceJourney.Route.Name?.Trim() ?? string.Empty;
-			var timeText = serviceJourney.Time?.Text?.Trim() ?? string.Empty;
-			return $"{routeName}|{timeText}";
-		}
-
-		private static Footnote[] MergeFootnotes(Footnote[]? existingFootnotes, Footnote[]? incomingFootnotes)
-		{
-			if ((existingFootnotes == null || existingFootnotes.Length == 0) && (incomingFootnotes == null || incomingFootnotes.Length == 0))
-			{
-				return [];
-			}
-
-			if (existingFootnotes == null || existingFootnotes.Length == 0)
-			{
-				return incomingFootnotes ?? [];
-			}
-
-			if (incomingFootnotes == null || incomingFootnotes.Length == 0)
-			{
-				return existingFootnotes;
-			}
-
-			return existingFootnotes
-				.Concat(incomingFootnotes)
-				.Where(fn => !string.IsNullOrWhiteSpace(fn.Symbol))
-				.GroupBy(fn => fn.Symbol, StringComparer.OrdinalIgnoreCase)
-				.Select(group => group.First())
-				.ToArray();
-		}
-
-     private static bool IsUiOnlyServiceJourney(InitDepartureBoardServiceJourney serviceJourney) =>
-			IsUiOnlyServiceJourneyIdList(serviceJourney.ServiceJourneyId);
-
-		private static bool IsUiOnlyServiceJourneyIdList(string? serviceJourneyIds)
-		{
-         if (string.IsNullOrWhiteSpace(serviceJourneyIds))
-			{
-				return false;
-			}
-
-			var hasNonUi = false;
-			var hasUi = false;
-
-           foreach (var journeyId in serviceJourneyIds.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-			{
-				var containsNonUi = journeyId.Contains("NONUI", StringComparison.OrdinalIgnoreCase);
-				if (containsNonUi)
-				{
-					hasNonUi = true;
-					continue;
-				}
-
-				if (journeyId.Contains("UI", StringComparison.OrdinalIgnoreCase))
-				{
-					hasUi = true;
-				}
-			}
-
-			return hasUi && !hasNonUi;
-		}
-
-		private static string NormalizeServiceJourneyIds(string? serviceJourneyIds)
-		{
-			if (string.IsNullOrWhiteSpace(serviceJourneyIds))
-			{
-				return string.Empty;
-			}
-
-			return string.Join(", ", serviceJourneyIds
-				.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-				.Distinct(StringComparer.OrdinalIgnoreCase));
-		}
-
-		private static string MergeServiceJourneyIds(string? existingServiceJourneyIds, string? incomingServiceJourneyIds)
-		{
-			var merged = new List<string>();
-
-			void AddIds(string? ids)
-			{
-				if (string.IsNullOrWhiteSpace(ids))
-				{
-					return;
-				}
-
-				foreach (var id in ids.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-				{
-					if (!merged.Contains(id, StringComparer.OrdinalIgnoreCase))
-					{
-						merged.Add(id);
-					}
-				}
-			}
-
-			AddIds(existingServiceJourneyIds);
-			AddIds(incomingServiceJourneyIds);
-
-			return string.Join(", ", merged);
-		}
-
-		private static TimeEntry[] CompressTimes(IReadOnlyList<Time> times)
-		{
-			if (times.Count < 3)
-			{
-				return times.Cast<TimeEntry>().ToArray();
-			}
-
-			var compressed = new List<TimeEntry>();
-			var index = 0;
-
-			while (index < times.Count)
-			{
-				var patternMatch = FindRepeatingPattern(times, index);
-
-				if (patternMatch != null && patternMatch.Count >= 3)
-				{
-					var sequence = times.Skip(index).Take(patternMatch.Count * patternMatch.Pattern.Length).ToArray();
-					var intervalMinutes = CalculateInterval(patternMatch.Pattern);
-
-					compressed.Add(new RepeatingTime
-					{
-						Begin = sequence[0],
-						End = sequence[^1],
-                      UiOnly = sequence.All(time => time.UiOnly),
-						IntervalMinutes = intervalMinutes,
-						Minutes = patternMatch.Pattern
-					});
-
-					index += sequence.Length;
-				}
-				else
-				{
-					compressed.Add(times[index]);
-					index++;
-				}
-			}
-
-			return compressed.ToArray();
-		}
-
-		private static PatternMatch? FindRepeatingPattern(IReadOnlyList<Time> times, int startIndex)
-		{
-			if (startIndex >= times.Count || !IsCompressibleTime(times[startIndex]))
-			{
-				return null;
-			}
-
-			var referenceTime = times[startIndex];
-			var candidates = new List<RepeatingMinute[]>();
-
-			for (var patternLength = 1; patternLength <= 20 && startIndex + patternLength * 3 <= times.Count; patternLength++)
-			{
-				var firstPattern = ExtractMinutePattern(times, startIndex, patternLength, referenceTime);
-				if (firstPattern == null)
-				{
-					continue;
-				}
-
-				var repetitions = CountPatternRepetitions(times, startIndex, firstPattern, referenceTime);
-
-				if (repetitions >= 3)
-				{
-					candidates.Add(firstPattern);
-				}
-			}
-
-			if (candidates.Count == 0)
-			{
-				return null;
-			}
-
-			var longestPattern = candidates.OrderByDescending(p => p.Length).First();
-			var count = CountPatternRepetitions(times, startIndex, longestPattern, referenceTime);
-
-			return new PatternMatch
-			{
-				Pattern = longestPattern,
-				Count = count
-			};
-		}
-
-		private static RepeatingMinute[]? ExtractMinutePattern(IReadOnlyList<Time> times, int startIndex, int length, Time referenceTime)
-		{
-			if (startIndex + length > times.Count)
-			{
-				return null;
-			}
-
-			var pattern = new List<RepeatingMinute>();
-			var currentHour = times[startIndex].Hours;
-
-			for (var i = 0; i < length; i++)
-			{
-				var time = times[startIndex + i];
-
-				if (!IsCompatibleForPattern(referenceTime, time))
-				{
-					return null;
-				}
-
-				if (time.Hours != currentHour)
-				{
-					return null;
-				}
-
-				pattern.Add(new RepeatingMinute
-				{
-					Minute = time.Minutes,
-					IsHopper = time.IsHopper,
-                    UiOnly = time.UiOnly,
-					Footnotes = time.Footnotes ?? []
-				});
-			}
-
-			return pattern.ToArray();
-		}
-
-		private static int CountPatternRepetitions(IReadOnlyList<Time> times, int startIndex, RepeatingMinute[] pattern, Time referenceTime)
-		{
-			var count = 0;
-			var index = startIndex;
-
-			while (index + pattern.Length <= times.Count)
-			{
-				var currentHour = times[index].Hours;
-				var matches = true;
-
-				for (var i = 0; i < pattern.Length; i++)
-				{
-					var time = times[index + i];
-
-					if (!IsCompatibleForPattern(referenceTime, time) ||
-						time.Hours != currentHour ||
-						time.Minutes != pattern[i].Minute ||
-						time.IsHopper != pattern[i].IsHopper ||
-                      time.UiOnly != pattern[i].UiOnly ||
-						!FootnotesEqual(time.Footnotes, pattern[i].Footnotes))
-					{
-						matches = false;
-						break;
-					}
-				}
-
-				if (!matches)
-				{
-					break;
-				}
-
-				count++;
-				index += pattern.Length;
-			}
-
-			return count;
-		}
-
-		private static int? CalculateInterval(RepeatingMinute[] pattern)
-		{
-			if (pattern.Length < 2)
-			{
-				return null;
-			}
-
-			var firstInterval = pattern[1].Minute - pattern[0].Minute;
-			for (var i = 2; i < pattern.Length; i++)
-			{
-				if (pattern[i].Minute - pattern[i - 1].Minute != firstInterval)
-				{
-					return null;
-				}
-			}
-
-			return (60 - pattern[^1].Minute + pattern[0].Minute) == firstInterval ? firstInterval : null;
-		}
-
-		private static bool IsCompatibleForPattern(Time reference, Time candidate) =>
-			IsCompressibleTime(candidate);
-
-		private sealed class PatternMatch
-		{
-			public required RepeatingMinute[] Pattern { get; init; }
-			public required int Count { get; init; }
-		}
-
-		private static bool IsCompressibleTime(Time time) =>
-			!string.IsNullOrWhiteSpace(time.Text)
-			&& !time.IsDashed;
-
-		private static bool FootnotesEqual(Footnote[]? left, Footnote[]? right)
-		{
-			var leftSymbols = GetFootnoteSymbols(left);
-			var rightSymbols = GetFootnoteSymbols(right);
-			return leftSymbols.SequenceEqual(rightSymbols, StringComparer.OrdinalIgnoreCase);
-		}
-
-		private static string[] GetFootnoteSymbols(Footnote[]? footnotes) =>
-			footnotes == null
-				? []
-				: footnotes
-					.Select(footnote => footnote.Symbol)
-					.Where(symbol => !string.IsNullOrWhiteSpace(symbol))
-					.OrderBy(symbol => symbol, StringComparer.OrdinalIgnoreCase)
-					.ToArray();
-
-		private static Footnote? SymbolToEntityFootnote(InitDepartureBoardFootnote[]? footnotes, string symbol)
-		{
-			var footnote = footnotes?.FirstOrDefault(s => s.Symbol == symbol);
-			if (footnote == null)
-			{
-				return null;
-			}
-
-			var converted = ConvertSymbol(symbol);
-			var anchor = GetAnchorFromSymbol(converted);
-			return new Footnote
-			{
-				Anchor = GetAnchorFromSymbol(anchor),
-				Symbol = ConvertSymbol(converted),
-                Text = (footnote.Text ?? string.Empty).Replace("&amp;", "&", StringComparison.Ordinal)
-			};
-		}
-
-		private static string GetAnchorFromSymbol(string symbol) => symbol switch
-		{
-			"🞛" => "eor",
-			_ => symbol,
+			0 => 12,
+			> 12 => hours24 - 12,
+			_ => hours24
 		};
 
-		private static string ConvertSymbol(string symbol) => symbol switch
+		var formattedText = $"{hours12}:{minutes:D2}";
+
+		return new Time
 		{
-			"#" => "🞛",
-			_ => symbol,
+			Text = formattedText,
+			Footnotes = footnotes,
+			IsAm = isAm,
+			IsPm = isPm,
+			IsDashed = false,
+			Hours = hours12,
+			Minutes = minutes,
+		};
+	}
+
+	private static int GetSortableTimeValue(Time time)
+	{
+		if (time.IsDashed)
+		{
+			return int.MaxValue;
+		}
+
+		var hours24 = time.Hours switch
+		{
+			12 when time.IsAm => 0,
+			12 when time.IsPm => 12,
+			_ when time.IsPm => time.Hours + 12,
+			_ => time.Hours
 		};
 
-		private static string GetParentheses(string name) => !name.Contains('(') ? "" : ParenthesesRegex.Match(name).Groups[1].Value;
+		return hours24 * 60 + time.Minutes;
+	}
 
-		private static string RemoveParentheses(string name) =>
-			string.IsNullOrWhiteSpace(name)
-				? name
-				: ParenthesesRegex.Replace(name, string.Empty).Trim();
-
-		private static int GetDirectionNumber(string? direction) => direction switch
+	private static int GetSortableServiceJourneyValue(InitDepartureBoardServiceJourney serviceJourney)
+	{
+		var timeText = serviceJourney.Time?.Text;
+		if (string.IsNullOrWhiteSpace(timeText))
 		{
-			"EAST" or "NORTH" or "CHAMPAIGN" or "C" or "CLOCKWISE" or "A" => 0,
-			"WEST" or "SOUTH" or "URBANA" or "U" or "COUNTER-CLOCKWISE" or "COUNTERCLOCKWISE" or "B" => 1,
-			_ => -1,
-		};
-
-		private sealed class RouteContext
-		{
-			public required PublicRoute PublicRoute { get; set; }
-			public Mtd.Stopwatch.Core.Entities.Schedule.Daytype? DayType { get; set; }
-			public bool HasNonHopper { get; set; }
-			public List<InitDepartureBoardServiceJourney> Journeys { get; } = [];
+			return int.MaxValue;
 		}
 
-		private sealed class DayTimePartGroup
+		var isDashed = timeText
+			.ToCharArray()
+			.All(c => c == '-');
+
+		if (isDashed)
 		{
-			public required string Id { get; set; }
-			public int? SortOrder { get; set; }
-			public required List<(WebScheduleGenerator.Core.Entities.DepartureBoard.Route Route, int? SortNumber)> Routes { get; init; }
+			return int.MaxValue;
 		}
 
-		private sealed class AggregatedTime
+		var trimmedTimeText = timeText.Trim('A', 'a', 'P', 'p', '-');
+		var timeParts = trimmedTimeText.Split(".");
+
+		if (timeParts.Length != 2 ||
+			!int.TryParse(timeParts[0], out var hours30) ||
+			!int.TryParse(timeParts[1], out var minutes))
 		{
-			public required Time Time { get; set; }
-			public required string ServiceJourneyIds { get; set; }
+			return int.MaxValue;
 		}
 
-		private static void MergeFootnotes(IDictionary<string, Footnote> footnotes, InitDepartureBoardFootnote[]? sourceFootnotes)
+		return (hours30 * 60) + minutes;
+	}
+
+	private static string GetDuplicateTimeKey(InitDepartureBoardServiceJourney serviceJourney)
+	{
+		var routeName = serviceJourney.Route.Name?.Trim() ?? string.Empty;
+		var timeText = serviceJourney.Time?.Text?.Trim() ?? string.Empty;
+		return $"{routeName}|{timeText}";
+	}
+
+	private static Footnote[] MergeFootnotes(Footnote[]? existingFootnotes, Footnote[]? incomingFootnotes)
+	{
+		if ((existingFootnotes == null || existingFootnotes.Length == 0) && (incomingFootnotes == null || incomingFootnotes.Length == 0))
 		{
-			if (sourceFootnotes == null)
+			return [];
+		}
+
+		if (existingFootnotes == null || existingFootnotes.Length == 0)
+		{
+			return incomingFootnotes ?? [];
+		}
+
+		if (incomingFootnotes == null || incomingFootnotes.Length == 0)
+		{
+			return existingFootnotes;
+		}
+
+		return existingFootnotes
+			.Concat(incomingFootnotes)
+			.Where(fn => !string.IsNullOrWhiteSpace(fn.Symbol))
+			.GroupBy(fn => fn.Symbol, StringComparer.OrdinalIgnoreCase)
+			.Select(group => group.First())
+			.ToArray();
+	}
+
+	private static bool IsUiOnlyServiceJourney(InitDepartureBoardServiceJourney serviceJourney) =>
+		   IsUiOnlyServiceJourneyIdList(serviceJourney.ServiceJourneyId);
+
+	private static bool IsUiOnlyServiceJourneyIdList(string? serviceJourneyIds)
+	{
+		if (string.IsNullOrWhiteSpace(serviceJourneyIds))
+		{
+			return false;
+		}
+
+		var hasNonUi = false;
+		var hasUi = false;
+
+		foreach (var journeyId in serviceJourneyIds.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+		{
+			var containsNonUi = journeyId.Contains("NONUI", StringComparison.OrdinalIgnoreCase);
+			if (containsNonUi)
+			{
+				hasNonUi = true;
+				continue;
+			}
+
+			if (journeyId.Contains("UI", StringComparison.OrdinalIgnoreCase))
+			{
+				hasUi = true;
+			}
+		}
+
+		return hasUi && !hasNonUi;
+	}
+
+	private static string NormalizeServiceJourneyIds(string? serviceJourneyIds)
+	{
+		if (string.IsNullOrWhiteSpace(serviceJourneyIds))
+		{
+			return string.Empty;
+		}
+
+		return string.Join(", ", serviceJourneyIds
+			.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+			.Distinct(StringComparer.OrdinalIgnoreCase));
+	}
+
+	private static string MergeServiceJourneyIds(string? existingServiceJourneyIds, string? incomingServiceJourneyIds)
+	{
+		var merged = new List<string>();
+
+		void AddIds(string? ids)
+		{
+			if (string.IsNullOrWhiteSpace(ids))
 			{
 				return;
 			}
 
-			foreach (var symbol in sourceFootnotes.Select(fn => fn.Symbol))
+			foreach (var id in ids.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
 			{
-				var converted = SymbolToEntityFootnote(sourceFootnotes, symbol);
-				if (converted != null)
+				if (!merged.Contains(id, StringComparer.OrdinalIgnoreCase))
 				{
-					footnotes.TryAdd(converted.Symbol, converted);
+					merged.Add(id);
 				}
 			}
 		}
 
-		private static InitDepartureBoard Deserialize(Stream stream) =>
-			Serializer.Deserialize(stream) is not InitDepartureBoard timetable ?
-			throw new Exception("Failed to deserialize") :
-			timetable;
+		AddIds(existingServiceJourneyIds);
+		AddIds(incomingServiceJourneyIds);
 
+		return string.Join(", ", merged);
 	}
+
+	private static TimeEntry[] CompressTimes(IReadOnlyList<Time> times)
+	{
+		if (times.Count < 3)
+		{
+			return times.Cast<TimeEntry>().ToArray();
+		}
+
+		var compressed = new List<TimeEntry>();
+		var index = 0;
+
+		while (index < times.Count)
+		{
+			var patternMatch = FindRepeatingPattern(times, index);
+
+			if (patternMatch != null && patternMatch.Count >= 3)
+			{
+				var sequence = times.Skip(index).Take(patternMatch.Count * patternMatch.Pattern.Length).ToArray();
+				var intervalMinutes = CalculateInterval(patternMatch.Pattern);
+
+				compressed.Add(new RepeatingTime
+				{
+					Begin = sequence[0],
+					End = sequence[^1],
+					UiOnly = sequence.All(time => time.UiOnly),
+					IntervalMinutes = intervalMinutes,
+					Minutes = patternMatch.Pattern
+				});
+
+				index += sequence.Length;
+			}
+			else
+			{
+				compressed.Add(times[index]);
+				index++;
+			}
+		}
+
+		return compressed.ToArray();
+	}
+
+	private static PatternMatch? FindRepeatingPattern(IReadOnlyList<Time> times, int startIndex)
+	{
+		if (startIndex >= times.Count || !IsCompressibleTime(times[startIndex]))
+		{
+			return null;
+		}
+
+		var referenceTime = times[startIndex];
+		var candidates = new List<RepeatingMinute[]>();
+
+		for (var patternLength = 1; patternLength <= 20 && startIndex + patternLength * 3 <= times.Count; patternLength++)
+		{
+			var firstPattern = ExtractMinutePattern(times, startIndex, patternLength, referenceTime);
+			if (firstPattern == null)
+			{
+				continue;
+			}
+
+			var repetitions = CountPatternRepetitions(times, startIndex, firstPattern, referenceTime);
+
+			if (repetitions >= 3)
+			{
+				candidates.Add(firstPattern);
+			}
+		}
+
+		if (candidates.Count == 0)
+		{
+			return null;
+		}
+
+		var longestPattern = candidates.OrderByDescending(p => p.Length).First();
+		var count = CountPatternRepetitions(times, startIndex, longestPattern, referenceTime);
+
+		return new PatternMatch
+		{
+			Pattern = longestPattern,
+			Count = count
+		};
+	}
+
+	private static RepeatingMinute[]? ExtractMinutePattern(IReadOnlyList<Time> times, int startIndex, int length, Time referenceTime)
+	{
+		if (startIndex + length > times.Count)
+		{
+			return null;
+		}
+
+		var pattern = new List<RepeatingMinute>();
+		var currentHour = times[startIndex].Hours;
+
+		for (var i = 0; i < length; i++)
+		{
+			var time = times[startIndex + i];
+
+			if (!IsCompatibleForPattern(referenceTime, time))
+			{
+				return null;
+			}
+
+			if (time.Hours != currentHour)
+			{
+				return null;
+			}
+
+			pattern.Add(new RepeatingMinute
+			{
+				Minute = time.Minutes,
+				IsHopper = time.IsHopper,
+				UiOnly = time.UiOnly,
+				Footnotes = time.Footnotes ?? []
+			});
+		}
+
+		return pattern.ToArray();
+	}
+
+	private static int CountPatternRepetitions(IReadOnlyList<Time> times, int startIndex, RepeatingMinute[] pattern, Time referenceTime)
+	{
+		var count = 0;
+		var index = startIndex;
+
+		while (index + pattern.Length <= times.Count)
+		{
+			var currentHour = times[index].Hours;
+			var matches = true;
+
+			for (var i = 0; i < pattern.Length; i++)
+			{
+				var time = times[index + i];
+
+				if (!IsCompatibleForPattern(referenceTime, time) ||
+					time.Hours != currentHour ||
+					time.Minutes != pattern[i].Minute ||
+					time.IsHopper != pattern[i].IsHopper ||
+				  time.UiOnly != pattern[i].UiOnly ||
+					!FootnotesEqual(time.Footnotes, pattern[i].Footnotes))
+				{
+					matches = false;
+					break;
+				}
+			}
+
+			if (!matches)
+			{
+				break;
+			}
+
+			count++;
+			index += pattern.Length;
+		}
+
+		return count;
+	}
+
+	private static int? CalculateInterval(RepeatingMinute[] pattern)
+	{
+		if (pattern.Length < 2)
+		{
+			return null;
+		}
+
+		var firstInterval = pattern[1].Minute - pattern[0].Minute;
+		for (var i = 2; i < pattern.Length; i++)
+		{
+			if (pattern[i].Minute - pattern[i - 1].Minute != firstInterval)
+			{
+				return null;
+			}
+		}
+
+		return (60 - pattern[^1].Minute + pattern[0].Minute) == firstInterval ? firstInterval : null;
+	}
+
+	private static bool IsCompatibleForPattern(Time reference, Time candidate) =>
+		IsCompressibleTime(candidate);
+
+	private sealed class PatternMatch
+	{
+		public required RepeatingMinute[] Pattern { get; init; }
+		public required int Count { get; init; }
+	}
+
+	private static bool IsCompressibleTime(Time time) =>
+		!string.IsNullOrWhiteSpace(time.Text)
+		&& !time.IsDashed;
+
+	private static bool FootnotesEqual(Footnote[]? left, Footnote[]? right)
+	{
+		var leftSymbols = GetFootnoteSymbols(left);
+		var rightSymbols = GetFootnoteSymbols(right);
+		return leftSymbols.SequenceEqual(rightSymbols, StringComparer.OrdinalIgnoreCase);
+	}
+
+	private static string[] GetFootnoteSymbols(Footnote[]? footnotes) =>
+		footnotes == null
+			? []
+			: footnotes
+				.Select(footnote => footnote.Symbol)
+				.Where(symbol => !string.IsNullOrWhiteSpace(symbol))
+				.OrderBy(symbol => symbol, StringComparer.OrdinalIgnoreCase)
+				.ToArray();
+
+	private static Footnote? SymbolToEntityFootnote(InitDepartureBoardFootnote[]? footnotes, string symbol)
+	{
+		var footnote = footnotes?.FirstOrDefault(s => s.Symbol == symbol);
+		if (footnote == null)
+		{
+			return null;
+		}
+
+		var converted = ConvertSymbol(symbol);
+		var anchor = GetAnchorFromSymbol(converted);
+		return new Footnote
+		{
+			Anchor = GetAnchorFromSymbol(anchor),
+			Symbol = ConvertSymbol(converted),
+			Text = (footnote.Text ?? string.Empty).Replace("&amp;", "&", StringComparison.Ordinal)
+		};
+	}
+
+	private static string GetAnchorFromSymbol(string symbol) => symbol switch
+	{
+		"🞛" => "eor",
+		_ => symbol,
+	};
+
+	private static string ConvertSymbol(string symbol) => symbol switch
+	{
+		"#" => "🞛",
+		_ => symbol,
+	};
+
+	private static string GetParentheses(string name) => !name.Contains('(') ? "" : ParenthesesRegex.Match(name).Groups[1].Value;
+
+	private static string RemoveParentheses(string name) =>
+		string.IsNullOrWhiteSpace(name)
+			? name
+			: ParenthesesRegex.Replace(name, string.Empty).Trim();
+
+	private static int GetDirectionNumber(string? direction) => direction switch
+	{
+		"EAST" or "NORTH" or "CHAMPAIGN" or "C" or "CLOCKWISE" or "A" => 0,
+		"WEST" or "SOUTH" or "URBANA" or "U" or "COUNTER-CLOCKWISE" or "COUNTERCLOCKWISE" or "B" => 1,
+		_ => -1,
+	};
+
+	private sealed class RouteContext
+	{
+		public required PublicRoute PublicRoute { get; set; }
+		public Mtd.Stopwatch.Core.Entities.Schedule.Daytype? DayType { get; set; }
+		public bool HasNonHopper { get; set; }
+		public List<InitDepartureBoardServiceJourney> Journeys { get; } = [];
+	}
+
+	private sealed class DayTimePartGroup
+	{
+		public required string Id { get; set; }
+		public int? SortOrder { get; set; }
+		public required List<(WebScheduleGenerator.Core.Entities.DepartureBoard.Route Route, int? SortNumber)> Routes { get; init; }
+	}
+
+	private sealed class AggregatedTime
+	{
+		public required Time Time { get; set; }
+		public required string ServiceJourneyIds { get; set; }
+	}
+
+	private static void MergeFootnotes(IDictionary<string, Footnote> footnotes, InitDepartureBoardFootnote[]? sourceFootnotes)
+	{
+		if (sourceFootnotes == null)
+		{
+			return;
+		}
+
+		foreach (var symbol in sourceFootnotes.Select(fn => fn.Symbol))
+		{
+			var converted = SymbolToEntityFootnote(sourceFootnotes, symbol);
+			if (converted != null)
+			{
+				footnotes.TryAdd(converted.Symbol, converted);
+			}
+		}
+	}
+
+	private static InitDepartureBoard Deserialize(Stream stream) =>
+		Serializer.Deserialize(stream) is not InitDepartureBoard timetable ?
+		throw new Exception("Failed to deserialize") :
+		timetable;
+
 }
