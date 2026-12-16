@@ -12,14 +12,14 @@ importers:
   .:
     dependencies:
       swagger-ui-dist:
-        specifier: 5.30.2
-        version: 5.30.2
+        specifier: 5.36.0
+        version: 5.36.0
 
 packages:
 
-  swagger-ui-dist@5.30.2:
-    resolution: {integrity: sha512-HWCg1DTNE/Nmapt+0m2EPXFwNKNeKK4PwMjkwveN/zn1cV2Kxi9SURd+m0SpdcSgWEK/O64sf8bzXdtUhigtHA==}
+  swagger-ui-dist@5.36.0:
+    resolution: {integrity: sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A==}
 
 snapshots:
 
-  swagger-ui-dist@5.30.2: {}
+  swagger-ui-dist@5.36.0: {}
