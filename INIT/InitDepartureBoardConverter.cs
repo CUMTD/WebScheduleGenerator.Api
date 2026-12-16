@@ -717,7 +717,7 @@ namespace WebScheduleGenerator.Init
 				}
 			}
 
-			return firstInterval;
+			return (60 - pattern[^1].Minute + pattern[0].Minute) == firstInterval ? firstInterval : null;
 		}
 
 		private static bool IsCompatibleForPattern(Time reference, Time candidate) =>
