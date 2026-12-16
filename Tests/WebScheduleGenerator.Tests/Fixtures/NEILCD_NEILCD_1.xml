@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><TIMETABLE>
+  <DEPARTUREBOARD>
+    <VALIDITY>21.12.2025</VALIDITY>
+    <STOP sms="" stopID="NEILCD:1" stopNumber="331" stopPoint="true" tpID="A">Neil &amp; Center Dr.</STOP>
+    <TYPE_OF_DAY typeOfDay="1" typeOfDaysText="MF">
+      <SERVICE_JOURNEYS>
+        <SERVICE_JOURNEY serviceJourneyID="5354__1N_SHOW#3_WED, 5354__1N_16B_2_SHO_MTTF, 5354__1N_SHOW_#3_WED" serviceJourneyNumber="5354">
+          <ROUTE color="fcee1f" direction="NORTH" fontcol="000000" line="901">YELLOW ALT</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>15.12P</SJTIME>
+        </SERVICE_JOURNEY>
+      </SERVICE_JOURNEYS>
+      <FOOTNOTE_EXPLANATION/>
+    </TYPE_OF_DAY>
+  </DEPARTUREBOARD>
+</TIMETABLE>

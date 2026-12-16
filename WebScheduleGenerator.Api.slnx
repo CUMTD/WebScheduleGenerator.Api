@@ -6,8 +6,6 @@
     <File Path=".github/workflows/deploy.yml" />
     <File Path=".github/workflows/dotnet.yml" />
   </Folder>
-  <Folder Name="/Api/" />
-  <Folder Name="/INIT/" />
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />
@@ -19,10 +17,8 @@
     <File Path="NuGet.config" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/Tests/">
-    <Project Path="Tests/WebScheduleGenerator.Tests/WebScheduleGenerator.Tests.csproj" />
-  </Folder>
   <Project Path="Api/WebScheduleGenerator.Api.csproj" />
   <Project Path="Core/WebScheduleGenerator.Core.csproj" />
   <Project Path="INIT/WebScheduleGenerator.Init.csproj" />
+  <Project Path="Tests/WebScheduleGenerator.Tests/WebScheduleGenerator.Tests.csproj" />
 </Solution>

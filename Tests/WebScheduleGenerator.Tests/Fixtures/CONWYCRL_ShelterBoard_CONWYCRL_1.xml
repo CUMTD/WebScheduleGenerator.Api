@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><TIMETABLE>
+  <DEPARTUREBOARD>
+    <VALIDITY>21.12.2025</VALIDITY>
+    <STOP sms="" stopID="CONWYCRL:1" stopNumber="6933" stopPoint="true" tpID="X">Congressional Way at Carle</STOP>
+    <TYPE_OF_DAY typeOfDay="1" typeOfDaysText="MF">
+      <SERVICE_JOURNEYS>
+        <SERVICE_JOURNEY serviceJourneyID="822__CH1_MF" serviceJourneyNumber="822">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>06.45A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5587__CH2_MF" serviceJourneyNumber="5587">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>07.20A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="889__CH3_MF" serviceJourneyNumber="889">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>07.55A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="1344__CH1_MF" serviceJourneyNumber="1344">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>08.30A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="1793__CH2_MF" serviceJourneyNumber="1793">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>09.05A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="1970__CH3_MF" serviceJourneyNumber="1970">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>09.40A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="3415__CH1_MF" serviceJourneyNumber="3415">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>10.15A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5100__CH2_MF" serviceJourneyNumber="5100">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>10.50A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5121__CH3_MF" serviceJourneyNumber="5121">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>11.25A</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5129__CH1_MF" serviceJourneyNumber="5129">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>12.00P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5202__CH2_MF" serviceJourneyNumber="5202">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>12.35P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5576__CH3_MF" serviceJourneyNumber="5576">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>13.10P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5577__CH1_MF" serviceJourneyNumber="5577">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>13.45P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5578__CH2_MF" serviceJourneyNumber="5578">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>14.20P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5579__CH3_MF" serviceJourneyNumber="5579">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>14.55P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5580__CH1_MF" serviceJourneyNumber="5580">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>15.30P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5581__CH2_MF" serviceJourneyNumber="5581">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>16.05P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5582__CH3_MF" serviceJourneyNumber="5582">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>16.40P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5583__CH1_MF" serviceJourneyNumber="5583">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>17.15P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5584__CH2_MF" serviceJourneyNumber="5584">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>17.50P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5585__CH3_MF" serviceJourneyNumber="5585">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>18.25P</SJTIME>
+        </SERVICE_JOURNEY>
+        <SERVICE_JOURNEY serviceJourneyID="5586__CH1_MF" serviceJourneyNumber="5586">
+          <ROUTE color="cc0033" direction="EAST" fontcol="000000" line="17">CHERRY</ROUTE>
+          <SJFOOTNOTES/>
+          <SJTIME>19.00P</SJTIME>
+        </SERVICE_JOURNEY>
+      </SERVICE_JOURNEYS>
+      <FOOTNOTE_EXPLANATION/>
+    </TYPE_OF_DAY>
+  </DEPARTUREBOARD>
+</TIMETABLE>

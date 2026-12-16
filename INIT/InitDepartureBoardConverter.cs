@@ -878,7 +878,7 @@ public partial class InitDepartureBoardConverter(IShelterBoardRepository<IReadOn
 		}
 	}
 
-	private static InitDepartureBoard Deserialize(Stream stream)
+	internal static InitDepartureBoard Deserialize(Stream stream)
 	{
 		using var reader = XmlReader.Create(stream, new XmlReaderSettings
 		{
