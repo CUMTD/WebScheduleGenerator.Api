@@ -1,0 +1,104 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request_target:
+    branches: [ "main" ]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  checks: read
+  contents: read
+  pull-requests: write
+  statuses: read
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+    - name: Verify Dependabot metadata
+      id: metadata
+      uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Verify merge app configuration
+      if: >-
+        steps.metadata.outputs.maintainer-changes != 'true' &&
+        (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+         steps.metadata.outputs.update-type == 'version-update:semver-patch')
+      env:
+        APP_ID: ${{ secrets.DEPENDABOT_APP_ID }}
+        APP_PRIVATE_KEY: ${{ secrets.DEPENDABOT_APP_PRIVATE_KEY }}
+      run: |
+        if [ -z "$APP_ID" ] || [ -z "$APP_PRIVATE_KEY" ]; then
+          echo "::error::Configure DEPENDABOT_APP_ID and DEPENDABOT_APP_PRIVATE_KEY before enabling automatic merges."
+          exit 1
+        fi
+    - name: Wait for required checks
+      if: >-
+        steps.metadata.outputs.maintainer-changes != 'true' &&
+        (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+         steps.metadata.outputs.update-type == 'version-update:semver-patch')
+      timeout-minutes: 330
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_URL: ${{ github.event.pull_request.html_url }}
+      run: |
+        while true; do
+          if checks="$(gh pr checks "$PR_URL" --required --json name,bucket 2>&1)"; then
+            :
+          elif ! printf '%s' "$checks" | jq -e 'type == "array"' > /dev/null 2>&1; then
+            if [[ "$checks" != *"no checks reported"* && "$checks" != *"no required checks reported"* ]]; then
+              echo "::error::Could not read required checks: $checks"
+              exit 1
+            fi
+            checks='[]'
+          fi
+
+          if printf '%s' "$checks" | jq -e \
+            'any(.[]; .name == "build") and any(.[]; .name == "Analyze (csharp)") and all(.[]; .bucket == "pass")' > /dev/null; then
+            break
+          fi
+          sleep 20
+        done
+    - name: Approve minor and patch updates
+      if: >-
+        steps.metadata.outputs.maintainer-changes != 'true' &&
+        (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+         steps.metadata.outputs.update-type == 'version-update:semver-patch')
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        current_sha="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)"
+        if [ "$current_sha" != "$PR_HEAD_SHA" ]; then
+          echo "::error::Pull request changed before approval."
+          exit 1
+        fi
+        gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews" \
+          -f event=APPROVE -f commit_id="$PR_HEAD_SHA" > /dev/null
+    - name: Create merge app token
+      id: app-token
+      if: >-
+        steps.metadata.outputs.maintainer-changes != 'true' &&
+        (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+         steps.metadata.outputs.update-type == 'version-update:semver-patch')
+      uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+      with:
+        app-id: ${{ secrets.DEPENDABOT_APP_ID }}
+        private-key: ${{ secrets.DEPENDABOT_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Merge the verified revision
+      if: steps.app-token.outcome == 'success'
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: gh pr merge "$PR_URL" --squash --match-head-commit "$PR_HEAD_SHA"

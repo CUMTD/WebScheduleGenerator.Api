@@ -23,6 +23,44 @@ Swagger UI is available at the application root, and the OpenAPI 3.0 document
 is available at `/swagger/v1.0/swagger.json`. Both are available in all
 environments.
 
+## GitHub Actions
+
+The required `build` and `Analyze (csharp)` checks run on pull requests to
+`main`. They use the .NET 10 SDK selected by `global.json`. GitHub Packages
+must grant this repository read access to each required `Mtd.*` package through
+the package's **Manage Actions access** settings. The workflows authenticate
+using their read-only `GITHUB_TOKEN`; Dependabot uses the same package access
+grants. Forked pull requests may still be unable to restore private packages:
+do not expose a package credential to untrusted pull request code.
+
+Dependabot checks NuGet, Swagger UI's pnpm dependencies, and GitHub Actions
+weekly. It groups minor and patch version updates by ecosystem; major updates
+remain for manual review. Actions are pinned to immutable release commits.
+Verified Dependabot minor and patch pull requests,
+including qualifying security updates, are approved and merged only after the
+required checks pass. The merge job waits up to 330 minutes for checks, then
+merges the exact verified head; if checks remain failing or pending, rerun the
+workflow after resolving them. It does not leave a pending GitHub auto-merge
+request that could merge a subsequently changed head.
+
+Automatic merging requires a GitHub App installed on this repository with
+**Contents: read and write** and **Pull requests: read and write** permissions.
+Set the repository Actions secrets `DEPENDABOT_APP_ID` and
+`DEPENDABOT_APP_PRIVATE_KEY` to its app ID and private key. The App token is
+used for merging so the resulting push can trigger deployment; missing secrets
+cause the merge job to fail instead of bypassing checks. Confirm a real
+Dependabot update is approved, passes both required checks, merges, and starts
+the deployment workflow after setup.
+
+Pushes to `main` build, test, publish, and deploy to the existing Azure App
+Service. Manual deployments must select `main`. Production deployments are
+serialized; obsolete revisions are skipped. The deployment fails if the
+published app does not return HTTP 200 from `/healthz` within the retry window.
+This is a process health check, not an end-to-end dependency check, and a
+failed check does not automatically roll back the deployment. Inspect the
+workflow and App Service logs; revert the faulty change on `main` and redeploy
+as needed.
+
 
 ## License
 
