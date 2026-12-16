@@ -12,7 +12,7 @@
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="[10.0.16,11.0.0)" />
 		<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="[10.0.2,11.0.0)" />
 		<PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="[10.0.16,11.0.0)" />
-		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.2,11.0.0)" />
+		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
 		<PackageVersion Include="Microsoft.SourceLink.GitHub" Version="[10.0.405,11.0.0)" />
 		<PackageVersion Include="Mtd.Core" Version="10.0.0" />
 		<PackageVersion Include="Mtd.Stopwatch.Core" Version="10.6.11" />
