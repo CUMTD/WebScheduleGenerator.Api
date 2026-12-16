@@ -9,12 +9,14 @@ env:
   AZURE_WEBAPP_NAME: web-schedule-generator
   AZURE_WEBAPP_PACKAGE_PATH: Api/publish
   CONFIGURATION: Release
-  DOTNET_CORE_VERSION: 8.0.x
+  DOTNET_CORE_VERSION: 10.0.x
   WORKING_DIRECTORY: Api
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
     - uses: actions/checkout@v4
     - name: Setup .NET SDK
@@ -36,6 +38,7 @@ jobs:
         path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
   deploy:
     runs-on: ubuntu-latest
+    permissions: {}
     needs: build
     steps:
     - name: Download artifact from build job
