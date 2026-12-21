@@ -32,7 +32,7 @@ internal static class WebApplicationBuilderExtensions
 	{
 		var configUrl = builder.Configuration.GetValue<string>("KeyVaultUrl") ?? throw new ArgumentException("KeyVaultUrl");
 		var keyVaultUri = new Uri(configUrl);
-
+		
 		builder.Services.AddSingleton<Azure.Core.TokenCredential>(new DefaultAzureCredential());
 
 		if (builder.Environment.IsDevelopment())
@@ -59,7 +59,7 @@ internal static class WebApplicationBuilderExtensions
 			var connectionString = builder.Configuration.GetConnectionString("Stopwatch")
 				?? throw new InvalidOperationException("Connection string 'Stopwatch' is required.");
 
-			options.UseSqlServer(connectionString, sql =>
+			options.UseAzureSql(connectionString, sql =>
 			{
 				sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
 				sql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
